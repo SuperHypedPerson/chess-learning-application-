@@ -33,6 +33,10 @@ function uciToSan(fen: string, uci: string): string | null {
   }
 }
 
+// Extra mode (4th argument "extra"): only endgame and conversion puzzles, written to their own file.
+const EXTRA = process.argv[4] === 'extra';
+const TACTIC_THEMES = ['fork', 'pin', 'hangingPiece', 'sacrifice', 'discoveredAttack', 'mate', 'mateIn1', 'mateIn2', 'smotheredMate', 'backRankMate'];
+
 async function main() {
   const rl = createInterface({ input: createReadStream(input), crlfDelay: Infinity });
   let seen = 0;
@@ -66,6 +70,10 @@ async function main() {
       motif = 'smotheredMate'; kind = 'mate'; mateIn = 1;
     } else if (themes.has('mateIn1') && themes.has('backRankMate')) {
       motif = 'backRank'; kind = 'mate'; mateIn = 1;
+    } else if (EXTRA) {
+      // Endgame and conversion sets, from the Lichess endgame and advantage themes (see extract step).
+      if (themes.has('endgame')) motif = 'endgame';
+      else if ((themes.has('advantage') || themes.has('crushing')) && !TACTIC_THEMES.some((t) => themes.has(t))) motif = 'conversion';
     } else if (themes.has('fork')) motif = 'fork';
     else if (themes.has('pin')) motif = 'pin';
     else if (themes.has('hangingPiece')) motif = 'hangingPiece';

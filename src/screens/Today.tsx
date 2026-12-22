@@ -19,7 +19,8 @@ export function Today({ today, onStart }: { today: string; onStart: (ids: string
   const activeDays = new Set(attempts.filter((a) => !a.deleted).map((a) => a.date));
   const streak = streakDays(activeDays, today, (d) => addDays(d, -1));
 
-  const minutes = Math.max(1, Math.round(plan.length * 1.5));
+  const minutes = Math.max(1, Math.round(plan.length * 1.9));
+  const dueIds = new Set(dueToday.map((d) => d.itemId));
 
   return (
     <section className="screen">
@@ -55,6 +56,23 @@ export function Today({ today, onStart }: { today: string; onStart: (ids: string
           </>
         )}
       </div>
+
+      {plan.length > 0 && (
+        <div className="card">
+          <h2>Today&apos;s plan</h2>
+          <ul className="plain-list">
+            {plan.map((id) => {
+              const d = getItem(id);
+              return (
+                <li key={id}>
+                  <span>{d ? d.title : id}</span>
+                  <span className="tag">{dueIds.has(id) ? 'Review' : 'New'}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
 
       {upcoming.length > 0 && (
         <div className="card">
