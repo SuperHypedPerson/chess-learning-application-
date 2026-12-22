@@ -69,11 +69,11 @@ export function App() {
   let body: React.ReactNode;
   const runnerProps = {
     session: session as SessionState,
-    onAdvance: () => setSession((s) => (s ? { ...s, index: s.index + 1 } : s)),
+    onAdvance: (results: SessionState['results']) => setSession((s) => (s ? { ...s, index: s.index + 1, results } : s)),
     onFinish: (results: SessionState['results']) => {
-      setSummary({ correct: results.filter((r) => r.correct).length, total: results.length });
       setSession(null);
-      go('today');
+      go('today'); // go() clears the summary, so the summary is set after it.
+      setSummary({ correct: results.filter((r) => r.correct).length, total: results.length });
     },
   };
 

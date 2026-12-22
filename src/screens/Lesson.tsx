@@ -5,7 +5,7 @@ import { useProgress } from '../state/ProgressContext';
 import type { SessionState } from './Drill';
 
 /** One lesson inside a session. Each answer is recorded; the lesson counts as done once answered correctly. */
-export function Lesson({ session, onAdvance, onFinish }: { session: SessionState; onAdvance: () => void; onFinish: (results: SessionState['results']) => void }) {
+export function Lesson({ session, onAdvance, onFinish }: { session: SessionState; onAdvance: (results: SessionState['results']) => void; onFinish: (results: SessionState['results']) => void }) {
   const { recordAttempt } = useProgress();
   const itemId = session.ids[session.index];
   const lesson = LESSONS.find((l) => l.id === itemId);
@@ -33,7 +33,7 @@ export function Lesson({ session, onAdvance, onFinish }: { session: SessionState
   function next() {
     const results = [...session.results, { itemId: lesson!.id, correct: true }];
     if (isLast) onFinish(results);
-    else onAdvance();
+    else onAdvance(results);
   }
 
   return (

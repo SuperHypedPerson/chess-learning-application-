@@ -21,7 +21,7 @@ export function Drill({
   onFinish,
 }: {
   session: SessionState;
-  onAdvance: () => void;
+  onAdvance: (results: SessionState['results']) => void;
   onFinish: (results: SessionState['results']) => void;
 }) {
   const { recordAttempt } = useProgress();
@@ -148,7 +148,7 @@ export function Drill({
     if (isLast) {
       onFinish(results);
     } else {
-      onAdvance();
+      onAdvance(results);
     }
   }
 

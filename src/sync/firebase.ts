@@ -1,5 +1,5 @@
 import { initializeApp, getApps, type FirebaseOptions } from 'firebase/app';
-import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
+import { getAuth, getRedirectResult, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signInWithRedirect, signOut, type User } from 'firebase/auth';
 import { collection, doc, getDocs, getFirestore, writeBatch } from 'firebase/firestore';
 import type { TableRecord } from '../storage/store';
 import type { SyncAdapter, TableName } from './adapter';
@@ -37,8 +37,27 @@ export function watchUser(cb: (u: User | null) => void): () => void {
   return onAuthStateChanged(getAuth(app()), cb);
 }
 
+/** True inside the Capacitor Android or iOS shell. Popups do not work in its web view, so sign-in redirects instead. */
+export function isNativeApp(): boolean {
+  const cap = (globalThis as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
+  return cap?.isNativePlatform?.() === true;
+}
+
 export async function signInWithGoogle(): Promise<void> {
-  await signInWithPopup(getAuth(app()), new GoogleAuthProvider());
+  const auth = getAuth(app());
+  const provider = new GoogleAuthProvider();
+  // Not yet verified on a device: the redirect result is picked up by completeRedirectSignIn on the next launch.
+  if (isNativeApp()) {
+    await signInWithRedirect(auth, provider);
+    return;
+  }
+  await signInWithPopup(auth, provider);
+}
+
+/** Finish a redirect sign-in that started in the native shell. Safe to call on every launch. */
+export async function completeRedirectSignIn(): Promise<void> {
+  if (!firebaseConfigured()) return;
+  await getRedirectResult(getAuth(app()));
 }
 
 export async function signOutGoogle(): Promise<void> {
