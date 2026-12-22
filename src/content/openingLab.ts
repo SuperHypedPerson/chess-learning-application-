@@ -106,6 +106,26 @@ OPENING_LINES.push({
   ],
 });
 
+OPENING_LINES.push({
+  id: 'najdorf-english-attack',
+  level: 4,
+  name: 'Sicilian Najdorf: English Attack',
+  playerColor: 'white',
+  moves: ['e4', 'c5', 'Nf3', 'd6', 'd4', 'cxd4', 'Nxd4', 'Nf6', 'Nc3', 'a6', 'Be3', 'e6', 'f3', 'b5', 'Qd2', 'Nbd7', 'O-O-O', 'Bb7', 'g4'],
+  questions: [
+    { ply: 0, question: 'What does 1.e4 improve?', choices: ['The centre', 'King safety', 'Pawn structure', 'Piece activity'], answer: 0, hint: 'It takes the centre and opens lines for the bishop and queen.' },
+    { ply: 2, question: 'What does 2.Nf3 improve?', choices: ['Develops a piece', 'Prepares castling', 'Attacks the centre', 'Wins material'], answer: 0, hint: 'The knight comes out to f3, where it attacks e5 and the centre and helps prepare castling.' },
+    { ply: 4, question: 'What does 3.d4 improve?', choices: ['Challenges the centre', 'King safety', 'Wins a pawn', 'Trades pieces'], answer: 0, hint: 'The pawn strikes at the centre and opens the position.' },
+    { ply: 6, question: 'What does 4.Nxd4 improve?', choices: ['Recaptures and centralises', 'Attacks a pawn', 'King safety', 'Trades pieces'], answer: 0, hint: 'The knight returns to the centre with a strong square on d4.' },
+    { ply: 8, question: 'What does 5.Nc3 improve?', choices: ['Develops a piece', 'Wins material', 'King safety', 'Pawn structure'], answer: 0, hint: 'The knight joins the attack from c3.' },
+    { ply: 10, question: 'What does 6.Be3 improve?', choices: ['Develops a piece', 'King safety', 'Wins a pawn', 'Trades pieces'], answer: 0, hint: 'The bishop defends d4 and clears the way to castle long.' },
+    { ply: 12, question: 'What does 7.f3 improve?', choices: ['Supports e4 and prepares g4', 'King safety', 'Attacks a piece', 'Trades pieces'], answer: 0, hint: 'The pawn guards e4 and prepares a pawn storm on the king side.' },
+    { ply: 14, question: 'What does 8.Qd2 improve?', choices: ['Prepares long castling', 'King safety', 'Wins a pawn', 'Trades pieces'], answer: 0, hint: 'The queen links with the rook after castling long.' },
+    { ply: 16, question: 'What does 9.O-O-O improve?', choices: ['King safety', 'Develops a piece', 'Attacks the centre', 'Wins material'], answer: 0, hint: 'The king is safe on the queen side and the rook comes to the centre.' },
+    { ply: 18, question: 'What does 10.g4 improve?', choices: ['Starts a pawn storm on the king side', 'King safety', 'Pawn structure', 'Trades pieces'], answer: 0, hint: 'The pawn advances to attack the black king side, the heart of this plan.' },
+  ],
+});
+
 export const EXIT_QUESTIONS: string[] = [
   'Have most of my pieces left their starting squares?',
   'Is the centre stable, with no pawn that can be won or traded badly?',

@@ -54,7 +54,13 @@ async function main() {
     let motif: Motif | null = null;
     let kind: 'tactic' | 'mate' = 'tactic';
     let mateIn: number | undefined;
-    if (themes.has('mateIn2')) {
+    // Back-rank and smothered mates in two fill their own motifs when those buckets are short.
+    const bucketKey = (m: string) => `${m}-${levelFor(rating)}`;
+    if (themes.has('mateIn2') && themes.has('backRankMate') && (counts.get(bucketKey('backRank')) ?? 0) < PER_BUCKET) {
+      motif = 'backRank'; kind = 'mate'; mateIn = 2;
+    } else if (themes.has('mateIn2') && themes.has('smotheredMate') && (counts.get(bucketKey('smotheredMate')) ?? 0) < PER_BUCKET) {
+      motif = 'smotheredMate'; kind = 'mate'; mateIn = 2;
+    } else if (themes.has('mateIn2')) {
       motif = 'mateTwo'; kind = 'mate'; mateIn = 2;
     } else if (themes.has('mateIn1') && themes.has('smotheredMate')) {
       motif = 'smotheredMate'; kind = 'mate'; mateIn = 1;
