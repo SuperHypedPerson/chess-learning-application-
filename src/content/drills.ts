@@ -59,6 +59,17 @@ export const DRILLS: Drill[] = [
       'Nf6+ gives check to the king on e8 and attacks the rook on g8. A knight check that also hits a second piece is the fork to look for.',
   },
   {
+    id: 'conversion-queens-01',
+    level: 3,
+    kind: 'tactic',
+    motif: 'conversion',
+    title: 'Trade queens when a pawn ahead',
+    fen: '4k3/p1p1p3/3q4/8/8/3Q4/P1PPP3/4K3 w - - 0 1',
+    solution: 'Qxd6',
+    explanation:
+      'White has one more pawn. Qxd6 trades queens, and exd6 is the only recapture that keeps the pawn count. With fewer pieces, the extra pawn is easier to turn into a win.',
+  },
+  {
     id: 'backrank-rook-01',
     level: 1,
     kind: 'mate',

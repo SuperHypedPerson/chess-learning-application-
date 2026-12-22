@@ -1,4 +1,13 @@
-export type MotifId = 'fork' | 'backRank' | 'smotheredMate' | 'mateTwo' | 'pin' | 'hangingPiece';
+export type MotifId =
+  | 'fork'
+  | 'backRank'
+  | 'smotheredMate'
+  | 'mateTwo'
+  | 'pin'
+  | 'hangingPiece'
+  | 'conversion'
+  | 'endgame'
+  | 'development';
 
 export interface Motif {
   id: MotifId;
@@ -37,6 +46,21 @@ export const MOTIFS: Record<MotifId, Motif> = {
     id: 'hangingPiece',
     name: 'Hanging piece',
     idea: 'A piece has no defender and can be taken for free.',
+  },
+  conversion: {
+    id: 'conversion',
+    name: 'Converting a lead',
+    idea: 'Ahead in material, trade pieces, especially queens, so the extra material decides the game.',
+  },
+  endgame: {
+    id: 'endgame',
+    name: 'Endgame',
+    idea: 'With few pieces left, the king is an active fighter, and the side with the better king and pawns often wins.',
+  },
+  development: {
+    id: 'development',
+    name: 'Development',
+    idea: 'Bring knights and bishops into play, castle, and take the centre before starting an attack.',
   },
 };
 
