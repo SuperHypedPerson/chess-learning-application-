@@ -4,6 +4,7 @@ import { Board } from '../components/Board';
 import { ROUTINE_QUESTIONS } from '../content/routine';
 import { useProgress } from '../state/ProgressContext';
 import { newId } from '../domain/ids';
+import { explainMove } from '../domain/explain';
 import { getEngine, type Analysis } from '../engine/uci';
 
 type Stage = 'load' | 'pick' | 'routine' | 'better' | 'saved';
@@ -84,6 +85,7 @@ export function GameReview() {
       title: title.trim() || 'Game',
       pgn,
       moveIndex,
+      myColor,
       betterMove: better,
       routineNotes: notes.map((n) => n.trim()),
       createdAt: now,
@@ -136,6 +138,15 @@ export function GameReview() {
       )}
 
       {stage === 'routine' && (
+        <>
+        <div className="card">
+          <h2>What that move did</h2>
+          <ul className="plain-list">
+            {explainMove(fen, sans[moveIndex ?? 0]).lines.map((l) => (
+              <li key={l}><span>{l}</span></li>
+            ))}
+          </ul>
+        </div>
         <div className="card">
           <h2>Board routine</h2>
           {ROUTINE_QUESTIONS.map((q, i) => (
@@ -145,6 +156,7 @@ export function GameReview() {
           ))}
           <button className="primary" onClick={() => setStage('better')}>Next: find the better move</button>
         </div>
+        </>
       )}
 
       {stage === 'better' && (

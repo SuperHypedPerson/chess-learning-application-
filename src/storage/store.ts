@@ -33,6 +33,7 @@ export interface GameReviewRecord {
   title: string;
   pgn: string; // stored on this device only, never uploaded
   moveIndex: number; // the move the player named as the mistake (0-based half-move)
+  myColor?: 'w' | 'b'; // the colour the player had; older reviews have none
   betterMove: string | null; // SAN the player found
   routineNotes: string[]; // answers to the four routine questions
   createdAt: string;

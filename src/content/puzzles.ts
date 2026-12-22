@@ -36,6 +36,7 @@ export const PUZZLE_DRILLS: Drill[] = (raw as PuzzleRow[]).map((p) => {
       mateIn: p.mateIn ?? 1,
       timeLimitSec: TIME_LIMIT,
       explanation: tail,
+      rating: p.rating,
     };
   }
   return {
@@ -48,5 +49,6 @@ export const PUZZLE_DRILLS: Drill[] = (raw as PuzzleRow[]).map((p) => {
     solution: p.solution ?? p.line[0],
     line: p.line,
     explanation: tail,
+    rating: p.rating,
   };
 });

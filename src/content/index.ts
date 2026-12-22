@@ -15,18 +15,24 @@ export interface ContentItem {
   title: string;
   motif: MotifId | 'routine';
   fen: string;
+  rating?: number; // Lichess rating for puzzles; lessons and hand-written drills use their level
 }
 
 const ITEMS: ContentItem[] = [
   ...LESSONS.map((l) => ({ id: l.id, level: l.level, kind: 'lesson' as const, title: l.title, motif: l.motif, fen: l.fen })),
-  ...ALL_DRILLS.map((d) => ({ id: d.id, level: d.level, kind: 'drill' as const, title: d.title, motif: d.motif, fen: d.fen })),
+  ...ALL_DRILLS.map((d) => ({ id: d.id, level: d.level, kind: 'drill' as const, title: d.title, motif: d.motif, fen: d.fen, rating: d.rating })),
 ];
 
 /** Lessons come first in content order, so a new player meets the idea before the drill. */
 export const CONTENT_IDS: string[] = ITEMS.map((i) => i.id);
 
 /** Level and skill of every item, for the per-skill plan. */
-export const PLAN_ITEMS: { id: string; level: number; motif: string }[] = ITEMS.map((i) => ({ id: i.id, level: i.level, motif: i.motif }));
+export const PLAN_ITEMS: { id: string; level: number; motif: string; rating?: number }[] = ITEMS.map((i) => ({
+  id: i.id,
+  level: i.level,
+  motif: i.motif,
+  rating: i.rating,
+}));
 export const LESSON_ITEM_IDS = LESSON_IDS;
 
 const BY_ID = new Map(ITEMS.map((i) => [i.id, i]));

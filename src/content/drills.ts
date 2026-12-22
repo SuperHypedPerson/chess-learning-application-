@@ -8,6 +8,7 @@ import type { MotifId } from '../domain/motifs';
  */
 export interface TacticDrill {
   id: string;
+  rating?: number; // Lichess puzzle rating, when the position comes from the puzzle set
   level: number; // 1 to 3 for now; see progression.ts
   kind: 'tactic';
   motif: MotifId;
@@ -21,6 +22,7 @@ export interface TacticDrill {
 
 export interface MateDrill {
   id: string;
+  rating?: number;
   level: number;
   kind: 'mate';
   motif: MotifId;

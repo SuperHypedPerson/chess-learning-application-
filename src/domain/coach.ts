@@ -1,6 +1,8 @@
 import type { AttemptRecord } from './strength';
 import { motifStrength, STRENGTH_WINDOW } from './strength';
 import { MOTIFS, MOTIF_IDS } from './motifs';
+import { Chess } from 'chess.js';
+import { explainMove } from './explain';
 
 /**
  * The built-in coach. It reads only what is stored on this device and writes plain sentences.
@@ -9,9 +11,50 @@ import { MOTIFS, MOTIF_IDS } from './motifs';
 export interface CoachInput {
   attempts: AttemptRecord[];
   labRuns: { offBook: unknown; deleted: boolean }[];
-  gameReviews: { routineNotes: string[]; betterMove: string | null; deleted: boolean }[];
-  botGames: { result: string; deleted: boolean }[];
+  gameReviews: { routineNotes: string[]; betterMove: string | null; deleted: boolean; pgn?: string; myColor?: 'w' | 'b' }[];
+  botGames: { result: string; deleted: boolean; pgn?: string }[];
 }
+
+/** Moves of one side in a game, replayed from its PGN, and what each one did to the position. */
+export interface GameHabits {
+  games: number;
+  gamesLeftHanging: number;
+  gamesMissedFree: number;
+  leftHanging: number;
+}
+
+const HABIT_GAMES = 10;
+
+export function gameHabits(games: { pgn: string; color: 'w' | 'b' }[]): GameHabits {
+  const recent = games.slice(-HABIT_GAMES);
+  const out: GameHabits = { games: 0, gamesLeftHanging: 0, gamesMissedFree: 0, leftHanging: 0 };
+  for (const g of recent) {
+    const source = new Chess();
+    try {
+      source.loadPgn(g.pgn);
+    } catch {
+      continue;
+    }
+    const start = source.getHeaders().FEN;
+    const board = start ? new Chess(start) : new Chess();
+    let hung = 0;
+    let missed = 0;
+    for (const san of source.history()) {
+      if (board.turn() === g.color) {
+        const r = explainMove(board.fen(), san);
+        hung += r.leftHanging;
+        missed += r.missedFree;
+      }
+      board.move(san);
+    }
+    out.games += 1;
+    out.leftHanging += hung;
+    if (hung > 0) out.gamesLeftHanging += 1;
+    if (missed > 0) out.gamesMissedFree += 1;
+  }
+  return out;
+}
+
 
 export interface CoachReport {
   headline: string;
@@ -62,6 +105,23 @@ export function coachReport(input: CoachInput): CoachReport {
   }
   if (reviews.length === 0) {
     lines.push('Paste one of your chess.com games into Review. Finding one mistake a game is the fastest habit to build.');
+  }
+
+  // 2b. Habits from the moves themselves: pieces left undefended, and free pieces passed up.
+  const habitGames = [
+    ...bots.filter((g) => g.pgn).map((g) => ({ pgn: g.pgn!, color: 'w' as const })),
+    ...reviews.filter((g) => g.pgn && g.myColor).map((g) => ({ pgn: g.pgn!, color: g.myColor! })),
+  ];
+  const habits = gameHabits(habitGames);
+  if (habits.games >= 2 && habits.gamesLeftHanging >= 2) {
+    lines.push(
+      `In ${habits.gamesLeftHanging} of your last ${habits.games} games you left a piece undefended after one of your moves. Before each move, ask what it leaves loose.`,
+    );
+  }
+  if (habits.games >= 2 && habits.gamesMissedFree >= 2) {
+    lines.push(
+      `In ${habits.gamesMissedFree} of your last ${habits.games} games a piece was loose on the board and you did not take it. Scan for loose pieces on both sides each move.`,
+    );
   }
 
   // 3. Bot games: a run of losses means slow down.

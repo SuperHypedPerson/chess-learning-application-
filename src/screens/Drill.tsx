@@ -5,6 +5,7 @@ import type { Drill } from '../content/drills';
 import { ALL_DRILLS } from '../content';
 import { MOTIFS, namingChoices, type MotifId } from '../domain/motifs';
 import { isWinningMove } from '../domain/mate';
+import { explainMove } from '../domain/explain';
 import { useProgress } from '../state/ProgressContext';
 
 type Stage = 'name' | 'play' | 'answer';
@@ -34,6 +35,7 @@ export function Drill({
   const [moveOk, setMoveOk] = useState<boolean | null>(null);
   const [lastMove, setLastMove] = useState<[string, string] | undefined>(undefined);
   const [fen, setFen] = useState(item?.fen ?? '');
+  const [askedFen, setAskedFen] = useState(item?.fen ?? '');
   const startedAt = useRef<number>(Date.now());
   const [now, setNow] = useState<number>(Date.now());
   const recorded = useRef(false);
@@ -80,6 +82,7 @@ export function Drill({
   function finish(ok: boolean, san: string, nextFen: string, from?: string, to?: string) {
     setPlayedSan(san);
     setMoveOk(ok);
+    setAskedFen(fen);
     if (from && to) setLastMove([from, to]);
     setFen(nextFen);
     setStage('answer');
@@ -142,6 +145,9 @@ export function Drill({
 
   const isLast = session.index >= session.ids.length - 1;
   const correctNow = moveOk === true && motifRight;
+  // Why: the move played (or the answer, if it was shown), explained from the position before it.
+  const shownSan = playedSan || (item && 'solution' in item ? item.solution ?? '' : '');
+  const why = stage === 'answer' && shownSan ? explainMove(askedFen, shownSan).lines : [];
 
   function next() {
     const results = [...session.results, { itemId: item!.id, correct: correctNow }];
@@ -216,6 +222,13 @@ export function Drill({
               </p>
             ) : (
               <p>The answer was {solutionText}.</p>
+            )}
+            {why.length > 0 && (
+              <ul className="plain-list why">
+                {why.map((l) => (
+                  <li key={l}><span>{l}</span></li>
+                ))}
+              </ul>
             )}
             {!motifRight && <p>The motif was {MOTIFS[item.motif].name}. {MOTIFS[item.motif].idea}</p>}
             <p className="explain">{item.explanation}</p>
