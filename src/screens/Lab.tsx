@@ -193,8 +193,8 @@ export function Lab() {
             <div key={q} className="yesno">
               <p>{q}</p>
               <div className="choices">
-                <button className={`choice${exitAnswers[i] === true ? ' is-selected' : ''}`} onClick={() => setExitAnswers(exitAnswers.map((a, j) => (j === i ? true : a)))}>Yes</button>
-                <button className={`choice${exitAnswers[i] === false ? ' is-selected' : ''}`} onClick={() => setExitAnswers(exitAnswers.map((a, j) => (j === i ? false : a)))}>No</button>
+                <button className={`choice${exitAnswers[i] === true ? ' is-selected' : ''}`} onClick={() => setExitAnswers((prev) => prev.map((a, j) => (j === i ? true : a)))}>Yes</button>
+                <button className={`choice${exitAnswers[i] === false ? ' is-selected' : ''}`} onClick={() => setExitAnswers((prev) => prev.map((a, j) => (j === i ? false : a)))}>No</button>
               </div>
             </div>
           ))}
