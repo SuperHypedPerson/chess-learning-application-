@@ -49,6 +49,7 @@ export function Drill({
     setFen(item.fen);
     startedAt.current = Date.now();
     recorded.current = false;
+    lineIdx.current = 0;
   }, [item]);
 
   // Timer for mate drills.
@@ -73,37 +74,62 @@ export function Drill({
   const remaining = limit !== null ? Math.max(0, Math.ceil(limit - elapsedSec)) : null;
   const motifRight = chosen === item.motif;
 
+  // Position of the line: index of the next SAN the player should play (player moves at even indexes).
+  const lineIdx = useRef(0);
+
+  function finish(ok: boolean, san: string, nextFen: string, from?: string, to?: string) {
+    setPlayedSan(san);
+    setMoveOk(ok);
+    if (from && to) setLastMove([from, to]);
+    setFen(nextFen);
+    setStage('answer');
+    if (!recorded.current) {
+      recorded.current = true;
+      // Record once, when the answer is shown. Correct needs both the motif and the whole line.
+      void recordAttempt({
+        itemId: item!.id,
+        motif: item!.motif,
+        correct: ok && chosen === item!.motif,
+        elapsedMs: Date.now() - startedAt.current,
+      });
+    }
+  }
+
   function onMove(from: string, to: string) {
     if (stage !== 'play' || !item) return;
     const pos = new Chess(fen);
     let san: string;
     try {
-      const m = pos.move({ from, to, promotion: 'q' });
-      san = m.san;
+      san = pos.move({ from, to, promotion: 'q' }).san;
     } catch {
       return;
     }
     const elapsed = Date.now() - startedAt.current;
-    let ok: boolean;
-    if (item.kind === 'tactic') {
-      ok = san === item.solution;
-    } else {
-      ok = isWinningMove(item.fen, san, item.mateIn) && elapsed <= item.timeLimitSec * 1000;
+
+    if (item.kind === 'mate') {
+      const ok = isWinningMove(item.fen, san, item.mateIn) && elapsed <= item.timeLimitSec * 1000;
+      finish(ok, san, pos.fen(), from, to);
+      return;
     }
-    setPlayedSan(san);
-    setMoveOk(ok);
-    setLastMove([from, to]);
+
+    // Tactic: follow the line. Any wrong move ends it; the opponent's replies are played automatically.
+    const line = item.line ?? [item.solution];
+    if (san !== line[lineIdx.current]) {
+      finish(false, san, pos.fen(), from, to);
+      return;
+    }
+    lineIdx.current += 1;
+    if (lineIdx.current >= line.length) {
+      finish(true, san, pos.fen(), from, to);
+      return;
+    }
+    const reply = pos.move(line[lineIdx.current]);
+    lineIdx.current += 1;
+    setLastMove([reply.from, reply.to]);
     setFen(pos.fen());
-    setStage('answer');
-    if (!recorded.current) {
-      recorded.current = true;
-      // Record once, when the answer is shown. Correct needs both the motif and the move.
-      void recordAttempt({
-        itemId: item.id,
-        motif: item.motif,
-        correct: ok && chosen === item.motif,
-        elapsedMs: elapsed,
-      });
+    setPlayedSan(san);
+    if (lineIdx.current >= line.length) {
+      finish(true, san, pos.fen(), from, to);
     }
   }
 
@@ -127,7 +153,9 @@ export function Drill({
   }
 
   const solutionText =
-    item.kind === 'tactic' ? item.solution : `Any move that forces mate in ${item.mateIn}`;
+    item.kind === 'tactic'
+      ? (item.line ?? [item.solution]).join(' ')
+      : `Any move that forces mate in ${item.mateIn}`;
 
   return (
     <section className="screen drill">

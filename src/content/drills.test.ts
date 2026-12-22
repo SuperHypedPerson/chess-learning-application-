@@ -41,4 +41,15 @@ describe('drill content', () => {
       expect(pos.isCheckmate(), d.id).toBe(false);
     }
   });
+
+  it('every puzzle line replays legally, move by move, and ends the way the puzzle says', () => {
+    for (const d of DRILLS) {
+      if (d.kind !== 'tactic' || !d.line) continue;
+      const pos = new Chess(d.fen);
+      d.line.forEach((san, i) => {
+        expect(() => pos.move(san), `${d.id} move ${i}: ${san}`).not.toThrow();
+      });
+      expect(d.line[0], d.id).toBe(d.solution);
+    }
+  });
 });

@@ -14,6 +14,8 @@ export interface TacticDrill {
   title: string;
   fen: string;
   solution: string;
+  /** Full line in SAN from the player's position: player, opponent, player... Optional. */
+  line?: string[];
   explanation: string;
 }
 

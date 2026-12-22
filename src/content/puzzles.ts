@@ -46,6 +46,7 @@ export const PUZZLE_DRILLS: Drill[] = (raw as PuzzleRow[]).map((p) => {
     title: `${motifName}, rated ${p.rating}`,
     fen: p.fen,
     solution: p.solution ?? p.line[0],
+    line: p.line,
     explanation: tail,
   };
 });
