@@ -5,8 +5,11 @@ import { OPENING_LINES, EXIT_QUESTIONS, PLANS, FEATURE_PROMPT, type OpeningLine,
 import { ROUTINE_QUESTIONS } from '../content/routine';
 import { useProgress } from '../state/ProgressContext';
 import { newId } from '../domain/ids';
+import { getEngine, type Analysis } from '../engine/uci';
 
-type Stage = 'pick' | 'book' | 'question' | 'exit' | 'plan' | 'feature' | 'saved';
+type Stage = 'pick' | 'book' | 'question' | 'exit' | 'plan' | 'offbook' | 'feature' | 'saved';
+
+type OffBookResult = { played: string; analysis: Analysis };
 
 interface GameState {
   fen: string;
@@ -29,6 +32,11 @@ export function Lab() {
   const [planTarget, setPlanTarget] = useState('');
   const [featureNote, setFeatureNote] = useState('');
   const [message, setMessage] = useState<string | null>(null);
+  const [offPly, setOffPly] = useState<number>(2);
+  const [offFen, setOffFen] = useState<string>(new Chess().fen());
+  const [offResult, setOffResult] = useState<OffBookResult | null>(null);
+  const [offError, setOffError] = useState<string | null>(null);
+  const [offBusy, setOffBusy] = useState(false);
 
   const orientation = 'white' as const;
 
@@ -60,7 +68,46 @@ export function Lab() {
     setBoard(next);
   }
 
+  // Off-book drill: a random White position from the line; the player picks a move, the engine answers.
+  function startOffBook(l: OpeningLine) {
+    const whitePlies = [];
+    for (let p = 2; p < l.moves.length - 1; p += 2) whitePlies.push(p);
+    const ply = whitePlies.length > 0 ? whitePlies[Math.floor(Math.random() * whitePlies.length)] : 0;
+    const pos = new Chess();
+    for (let k = 0; k < ply; k++) pos.move(l.moves[k]);
+    setOffPly(ply);
+    setOffFen(pos.fen());
+    setOffResult(null);
+    setOffError(null);
+    setStage('offbook');
+  }
+
+  async function onOffBookMove(from: string, to: string) {
+    if (offBusy || offResult) return;
+    const pos = new Chess(offFen);
+    let san: string;
+    try {
+      san = pos.move({ from, to, promotion: 'q' }).san;
+    } catch {
+      return;
+    }
+    setOffBusy(true);
+    setOffError(null);
+    try {
+      const analysis = await getEngine().analyse(offFen, { depth: 12 });
+      setOffResult({ played: san, analysis });
+    } catch (e) {
+      setOffError(`The engine could not run: ${(e as Error).message}`);
+    } finally {
+      setOffBusy(false);
+    }
+  }
+
   function onPlayerMove(from: string, to: string) {
+    if (stage === 'offbook') {
+      void onOffBookMove(from, to);
+      return;
+    }
     if (!line || stage !== 'book') return;
     const pos = new Chess(board.fen);
     let san: string;
@@ -117,6 +164,9 @@ export function Lab() {
       planSquare: planSquare.trim(),
       planTarget: planTarget.trim(),
       featureNote: featureNote.trim(),
+      offBook: offResult
+        ? { ply: offPly, played: offResult.played, engine: offResult.analysis.san ?? offResult.analysis.uci, engineCp: offResult.analysis.cp }
+        : null,
       createdAt: now,
       updatedAt: now,
       deleted: false,
@@ -124,8 +174,8 @@ export function Lab() {
     setStage('saved');
   }
 
-  const interactive = stage === 'book';
-  const fen = board.fen;
+  const interactive = stage === 'book' || (stage === 'offbook' && !offResult && !offBusy);
+  const fen = stage === 'offbook' ? offFen : board.fen;
   const plan = PLANS.find((p) => p.id === planId);
 
   return (
@@ -220,7 +270,32 @@ export function Lab() {
             ))}
           </div>
           {plan && <p className="explain">{plan.idea}</p>}
-          <button className="primary" disabled={!planReady} onClick={() => setStage('feature')}>Next: feature check</button>
+          <button className="primary" disabled={!planReady} onClick={() => startOffBook(line!)}>Next: off-book drill</button>
+        </div>
+      )}
+
+      {stage === 'offbook' && line && (
+        <div className="card">
+          <h2>Off-book drill</h2>
+          <p className="muted">The line has left the book here. Choose a move by plan, not by memory.</p>
+          {offError && <p className="wrong-hint">{offError}</p>}
+          {offBusy && <p className="muted">The engine is thinking…</p>}
+          {offResult && (
+            <>
+              <p>You played <strong>{offResult.played}</strong>.</p>
+              <p>The engine&apos;s move here is <strong>{offResult.analysis.san ?? offResult.analysis.uci}</strong>
+                {offResult.analysis.mate !== null
+                  ? ` (mate in ${Math.abs(offResult.analysis.mate)})`
+                  : offResult.analysis.cp !== null
+                    ? ` (${(offResult.analysis.cp / 100 >= 0 ? '+' : '')}${(offResult.analysis.cp / 100).toFixed(1)} for the side to move)`
+                    : ''}.
+              </p>
+              <p className="muted">Line the engine expects: {offResult.analysis.pv.join(' ')}</p>
+              <p className="explain">Ask what plan this move serves. Write the plan in the notes at the next step.</p>
+              <button className="primary" onClick={() => setStage('feature')}>Next: feature check</button>
+            </>
+          )}
+          {!offResult && !offBusy && <p className="muted">Position after {offPly} half-moves. Move a piece on the board.</p>}
         </div>
       )}
 

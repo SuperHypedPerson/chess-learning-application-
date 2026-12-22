@@ -4,7 +4,7 @@ const KEY = 'chess-drills:v1';
 
 type Shape = Omit<Snapshot, 'settings'> & { settings: Snapshot['settings'] };
 
-const EMPTY: Shape = { schedules: [], attempts: [], settings: null, labRuns: [], gameReviews: [] };
+const EMPTY: Shape = { schedules: [], attempts: [], settings: null, labRuns: [], gameReviews: [], botGames: [] };
 
 /** Device-only store in localStorage. Phase 1 and 2 use this. IndexedDB can replace it without touching callers. */
 export class LocalProgressStore implements ProgressStore {
@@ -19,6 +19,7 @@ export class LocalProgressStore implements ProgressStore {
         settings: parsed.settings ?? null,
         labRuns: parsed.labRuns ?? [],
         gameReviews: parsed.gameReviews ?? [],
+        botGames: parsed.botGames ?? [],
       };
     } catch {
       return { ...EMPTY };

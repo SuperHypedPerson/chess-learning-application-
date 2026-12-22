@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import type { ProgressStore, SettingsRecord, Snapshot, LabRunRecord, GameReviewRecord } from '../storage/store';
+import type { ProgressStore, SettingsRecord, Snapshot, LabRunRecord, GameReviewRecord, BotGameRecord } from '../storage/store';
 import { LocalProgressStore } from '../storage/localStore';
 import { applyGrade, type ScheduleRecord } from '../domain/srs';
 import type { AttemptRecord } from '../domain/strength';
@@ -14,13 +14,14 @@ interface ProgressState extends Snapshot {
   clearAll: () => Promise<void>;
   saveLabRun: (r: LabRunRecord) => Promise<void>;
   saveGameReview: (r: GameReviewRecord) => Promise<void>;
+  saveBotGame: (r: BotGameRecord) => Promise<void>;
   store: ProgressStore;
 }
 
 const Ctx = createContext<ProgressState | null>(null);
 
 export function ProgressProvider({ children, store = new LocalProgressStore() }: { children: ReactNode; store?: ProgressStore }) {
-  const [snap, setSnap] = useState<Snapshot>({ schedules: [], attempts: [], settings: null, labRuns: [], gameReviews: [] });
+  const [snap, setSnap] = useState<Snapshot>({ schedules: [], attempts: [], settings: null, labRuns: [], gameReviews: [], botGames: [] });
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
@@ -86,7 +87,7 @@ export function ProgressProvider({ children, store = new LocalProgressStore() }:
 
   const clearAll = useCallback<ProgressState['clearAll']>(async () => {
     await store.clearAll();
-    setSnap({ schedules: [], attempts: [], settings: null, labRuns: [], gameReviews: [] });
+    setSnap({ schedules: [], attempts: [], settings: null, labRuns: [], gameReviews: [], botGames: [] });
   }, [store]);
 
   const saveLabRun = useCallback<ProgressState['saveLabRun']>(
@@ -105,6 +106,14 @@ export function ProgressProvider({ children, store = new LocalProgressStore() }:
     [store],
   );
 
+  const saveBotGame = useCallback<ProgressState['saveBotGame']>(
+    async (r) => {
+      await store.put('botGames', r);
+      setSnap((s) => ({ ...s, botGames: [...s.botGames.filter((x) => x.id !== r.id), r] }));
+    },
+    [store],
+  );
+
   const value: ProgressState = {
     ...snap,
     loaded,
@@ -114,6 +123,7 @@ export function ProgressProvider({ children, store = new LocalProgressStore() }:
     clearAll,
     saveLabRun,
     saveGameReview,
+    saveBotGame,
     store,
   };
 

@@ -4,6 +4,7 @@ import { Board } from '../components/Board';
 import { ROUTINE_QUESTIONS } from '../content/routine';
 import { useProgress } from '../state/ProgressContext';
 import { newId } from '../domain/ids';
+import { getEngine, type Analysis } from '../engine/uci';
 
 type Stage = 'load' | 'pick' | 'routine' | 'better' | 'saved';
 
@@ -20,6 +21,8 @@ export function GameReview() {
   const [notes, setNotes] = useState<string[]>(ROUTINE_QUESTIONS.map(() => ''));
   const [better, setBetter] = useState<string | null>(null);
   const [lastMove, setLastMove] = useState<[string, string] | undefined>(undefined);
+  const [engineBest, setEngineBest] = useState<Analysis | null>(null);
+  const [engineNote, setEngineNote] = useState<string | null>(null);
 
   function load() {
     setError(null);
@@ -62,6 +65,15 @@ export function GameReview() {
     } catch {
       return;
     }
+    // Show the engine's move for the same position, once the player has chosen.
+    setEngineNote('The engine is checking this position…');
+    getEngine()
+      .analyse(fen, { depth: 12 })
+      .then((a) => {
+        setEngineBest(a);
+        setEngineNote(null);
+      })
+      .catch((e: Error) => setEngineNote(`The engine could not run: ${e.message}`));
   }
 
   async function save() {
@@ -139,7 +151,10 @@ export function GameReview() {
         <div className="card">
           <p className="lead">Play the better move for {myColor === 'w' ? 'White' : 'Black'}.</p>
           {better && <p>You played <strong>{better}</strong>.</p>}
-          <p className="muted">The app will show the engine&apos;s move once the engine is added.</p>
+          {engineNote && <p className="muted">{engineNote}</p>}
+          {engineBest && (
+            <p>The engine&apos;s move here is <strong>{engineBest.san ?? engineBest.uci}</strong>. It is a suggestion to learn from, not the only good move.</p>
+          )}
           <button className="primary" onClick={() => void save()}>Save review</button>
         </div>
       )}

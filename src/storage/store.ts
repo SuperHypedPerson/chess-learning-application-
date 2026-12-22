@@ -22,6 +22,7 @@ export interface LabRunRecord {
   planSquare: string;
   planTarget: string;
   featureNote: string;
+  offBook: { ply: number; played: string; engine: string; engineCp: number | null } | null;
   createdAt: string;
   updatedAt: string;
   deleted: boolean;
@@ -39,12 +40,23 @@ export interface GameReviewRecord {
   deleted: boolean;
 }
 
+export interface BotGameRecord {
+  id: string;
+  levelId: string;
+  pgn: string; // stored on this device; synced with the rest of progress
+  result: '1-0' | '0-1' | '1/2-1/2' | '*';
+  createdAt: string;
+  updatedAt: string;
+  deleted: boolean;
+}
+
 export interface Snapshot {
   schedules: ScheduleRecord[];
   attempts: AttemptRecord[];
   settings: SettingsRecord | null;
   labRuns: LabRunRecord[];
   gameReviews: GameReviewRecord[];
+  botGames: BotGameRecord[];
 }
 
 export type TableRecord = {
@@ -53,6 +65,7 @@ export type TableRecord = {
   settings: SettingsRecord;
   labRuns: LabRunRecord;
   gameReviews: GameReviewRecord;
+  botGames: BotGameRecord;
 };
 
 export interface ProgressStore {

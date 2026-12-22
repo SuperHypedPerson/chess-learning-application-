@@ -1,9 +1,10 @@
-export type Route = 'today' | 'learn' | 'lab' | 'games' | 'review' | 'progress' | 'settings' | 'drill';
+export type Route = 'today' | 'learn' | 'lab' | 'play' | 'games' | 'review' | 'progress' | 'settings' | 'drill';
 
 const TABS: { id: Route; label: string }[] = [
   { id: 'today', label: 'Today' },
   { id: 'learn', label: 'Learn' },
   { id: 'lab', label: 'Lab' },
+  { id: 'play', label: 'Play' },
   { id: 'review', label: 'Review' },
   { id: 'progress', label: 'Progress' },
 ];

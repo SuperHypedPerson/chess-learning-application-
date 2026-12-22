@@ -27,7 +27,7 @@ describe('merge rules', () => {
 });
 
 function memoryStore(initial: Partial<Snapshot>): ProgressStore & { data: Snapshot } {
-  const data: Snapshot = { schedules: [], attempts: [], settings: null, labRuns: [], gameReviews: [], ...initial };
+  const data: Snapshot = { schedules: [], attempts: [], settings: null, labRuns: [], gameReviews: [], botGames: [], ...initial };
   return {
     data,
     async load() {

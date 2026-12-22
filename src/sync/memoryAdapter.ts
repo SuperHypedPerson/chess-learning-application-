@@ -3,7 +3,7 @@ import type { SyncAdapter, TableName } from './adapter';
 
 /** In-memory remote for tests. Stands in for Firestore. */
 export class MemoryAdapter implements SyncAdapter {
-  tables: { [K in TableName]: TableRecord[K][] } = { schedules: [], attempts: [], settings: [], labRuns: [], gameReviews: [] };
+  tables: { [K in TableName]: TableRecord[K][] } = { schedules: [], attempts: [], settings: [], labRuns: [], gameReviews: [], botGames: [] };
   constructor(private signedIn = true) {}
   isSignedIn() {
     return this.signedIn;
@@ -14,6 +14,7 @@ export class MemoryAdapter implements SyncAdapter {
       attempts: [...this.tables.attempts],
       labRuns: [...this.tables.labRuns],
       gameReviews: [...this.tables.gameReviews],
+      botGames: [...this.tables.botGames],
       settings: [...this.tables.settings],
     };
   }

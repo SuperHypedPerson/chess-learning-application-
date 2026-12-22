@@ -7,7 +7,7 @@ export interface SyncReport {
   pushed: number;
 }
 
-const TABLES: TableName[] = ['schedules', 'attempts', 'settings', 'labRuns', 'gameReviews'];
+const TABLES: TableName[] = ['schedules', 'attempts', 'settings', 'labRuns', 'gameReviews', 'botGames'];
 
 /**
  * One sync pass: merge both sides per record, write remote winners locally, send local winners remotely.

@@ -68,6 +68,7 @@ export class FirebaseAdapter implements SyncAdapter {
       attempts: await load('attempts'),
       labRuns: await load('labRuns'),
       gameReviews: await load('gameReviews'),
+      botGames: await load('botGames'),
       settings: await load('settings'),
     };
   }

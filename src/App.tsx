@@ -9,11 +9,12 @@ import { Learn } from './screens/Learn';
 import { Lesson } from './screens/Lesson';
 import { Lab } from './screens/Lab';
 import { GameReview } from './screens/GameReview';
+import { Play } from './screens/Play';
 import { getItem } from './content';
 import { useProgress } from './state/ProgressContext';
 import { ymd } from './domain/dates';
 
-const ROUTES: Route[] = ['today', 'learn', 'lab', 'games', 'review', 'progress', 'settings', 'drill'];
+const ROUTES: Route[] = ['today', 'learn', 'lab', 'play', 'games', 'review', 'progress', 'settings', 'drill'];
 
 function routeFromHash(): Route {
   const h = window.location.hash.replace(/^#\/?/, '') as Route;
@@ -83,6 +84,8 @@ export function App() {
     body = <Learn onStart={start} onGames={() => go('games')} />;
   } else if (route === 'lab') {
     body = <Lab />;
+  } else if (route === 'play') {
+    body = <Play />;
   } else if (route === 'games') {
     body = <GameReview />;
   } else if (route === 'review') {
