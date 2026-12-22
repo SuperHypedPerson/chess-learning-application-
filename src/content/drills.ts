@@ -190,6 +190,30 @@ export const DRILLS: Drill[] = [
       'Mate in two. One rook cuts the king off along a rank, and the other rook gives mate.',
   },
   {
+    id: 'opera-mate-01',
+    level: 3,
+    kind: 'mate',
+    motif: 'endgame',
+    title: 'Opera mate',
+    fen: '5k2/4ppp1/8/1B6/8/8/8/3R3K w - - 0 1',
+    mateIn: 1,
+    timeLimitSec: TIME_LIMIT_SEC,
+    explanation:
+      'Rd8 is mate. The rook checks along the eighth rank, the bishop on b5 covers e8, and the black king\'s own pawns on e7, f7 and g7 block every other square.',
+  },
+  {
+    id: 'anastasia-mate-01',
+    level: 4,
+    kind: 'mate',
+    motif: 'endgame',
+    title: 'Anastasia\'s mate',
+    fen: '7k/6p1/5N2/8/8/8/K7/R7 w - - 0 1',
+    mateIn: 1,
+    timeLimitSec: TIME_LIMIT_SEC,
+    explanation:
+      'Rh1 is mate. The rook checks along the h-file, the knight on f6 covers g8, and the black king\'s own pawn on g7 blocks the last square.',
+  },
+  {
     id: 'backrank-rook-01',
     level: 1,
     kind: 'mate',
