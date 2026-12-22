@@ -14,6 +14,8 @@ export const BOT_LEVELS: BotLevel[] = [
   { id: 'casual', label: 'Casual', skill: 3, depth: 2 },
   { id: 'club', label: 'Club', skill: 8, depth: 4 },
   { id: 'strong-club', label: 'Strong club', skill: 13, depth: 8 },
+  { id: 'advanced', label: 'Advanced', skill: 17, depth: 11 },
+  { id: 'expert', label: 'Expert', skill: 20, depth: 14 },
 ];
 
 /** Bot level index to start from: one step up after each win, one step down after each loss, held after a draw. */

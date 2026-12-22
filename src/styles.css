@@ -71,6 +71,10 @@ p { margin: 0.4rem 0; }
 }
 .nav-item.is-active { color: var(--accent); font-weight: 650; }
 
+@media (max-width: 420px) {
+  .nav-item { font-size: 0.72rem; }
+}
+
 @media (min-width: 900px) {
   .app { flex-direction: row; }
   .nav {

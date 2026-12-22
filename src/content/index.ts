@@ -1,4 +1,8 @@
 import { DRILLS } from './drills';
+import { PUZZLE_DRILLS } from './puzzles';
+
+/** Every drill: the hand-written set plus the verified puzzles. */
+export const ALL_DRILLS = [...DRILLS, ...PUZZLE_DRILLS];
 import { maxLevelOf } from '../domain/progression';
 import { LESSONS, LESSON_IDS } from './lessons';
 import type { MotifId } from '../domain/motifs';
@@ -15,7 +19,7 @@ export interface ContentItem {
 
 const ITEMS: ContentItem[] = [
   ...LESSONS.map((l) => ({ id: l.id, level: l.level, kind: 'lesson' as const, title: l.title, motif: l.motif, fen: l.fen })),
-  ...DRILLS.map((d) => ({ id: d.id, level: d.level, kind: 'drill' as const, title: d.title, motif: d.motif, fen: d.fen })),
+  ...ALL_DRILLS.map((d) => ({ id: d.id, level: d.level, kind: 'drill' as const, title: d.title, motif: d.motif, fen: d.fen })),
 ];
 
 /** Lessons come first in content order, so a new player meets the idea before the drill. */

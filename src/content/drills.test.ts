@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Chess } from 'chess.js';
-import { DRILLS } from './drills';
+import { ALL_DRILLS as DRILLS } from './index';
 import { isWinningMove } from '../domain/mate';
 import { MOTIFS } from '../domain/motifs';
 
@@ -35,7 +35,7 @@ describe('drill content', () => {
   it('tactic solutions do not already give mate-in-one by accident (they are tactics, not mates)', () => {
     // Informational guard: a fork drill should not be a plain mate in one.
     for (const d of DRILLS) {
-      if (d.kind !== 'tactic') continue;
+      if (d.kind !== 'tactic' || d.id.startsWith('p-')) continue; // puzzles may end in mate
       const pos = new Chess(d.fen);
       pos.move(d.solution);
       expect(pos.isCheckmate(), d.id).toBe(false);

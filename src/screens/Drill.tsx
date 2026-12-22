@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess } from 'chess.js';
 import { Board } from '../components/Board';
-import { DRILLS, type Drill } from '../content/drills';
+import type { Drill } from '../content/drills';
+import { ALL_DRILLS } from '../content';
 import { MOTIFS, namingChoices, type MotifId } from '../domain/motifs';
 import { isWinningMove } from '../domain/mate';
 import { useProgress } from '../state/ProgressContext';
@@ -25,7 +26,7 @@ export function Drill({
 }) {
   const { recordAttempt } = useProgress();
   const itemId = session.ids[session.index];
-  const item: Drill | undefined = DRILLS.find((d) => d.id === itemId);
+  const item: Drill | undefined = ALL_DRILLS.find((d) => d.id === itemId);
 
   const [stage, setStage] = useState<Stage>('name');
   const [chosen, setChosen] = useState<MotifId | null>(null);

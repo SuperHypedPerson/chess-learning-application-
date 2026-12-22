@@ -113,6 +113,21 @@ export const LESSONS: Lesson[] = [
     answer: 0,
     hint: 'The white king on b6 already covers a7 and b7. Which queen check leaves the king nowhere to go on the eighth rank?',
   },
+  {
+    id: 'lesson-convert-01',
+    level: 4,
+    motif: 'routine',
+    title: 'Trade when you are ahead',
+    body: [
+      'When you have more material, trading pieces makes the win simpler. Each trade removes the opponent’s counterplay and leaves fewer ways for them to create threats.',
+      'Keep your own worst pieces in the trade if you can, and avoid trades that let the opponent free a cramped piece.',
+    ],
+    fen: '6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1',
+    question: 'You are a rook up. What is the best approach?',
+    choices: ['Trade pieces to simplify', 'Keep every piece on the board', 'Push the rook pawn first', 'Offer the queen for a rook'],
+    answer: 0,
+    hint: 'With extra material, fewer pieces on the board leave the opponent fewer ways to fight back.',
+  },
 ];
 
 export const LESSON_IDS = LESSONS.map((l) => l.id);

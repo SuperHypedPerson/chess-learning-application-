@@ -1,10 +1,9 @@
-import { DRILLS } from '../content/drills';
+import { LEVELS, MAX_LEVEL, ALL_DRILLS } from '../content';
 import { MOTIFS, MOTIF_IDS, type MotifId } from '../domain/motifs';
 import { motifStrength, STRENGTH_WINDOW } from '../domain/strength';
 import { addDays, ymd } from '../domain/dates';
 import { streakDays } from '../domain/session';
 import { useProgress } from '../state/ProgressContext';
-import { LEVELS, MAX_LEVEL } from '../content';
 import { currentLevel, levelStats, MIN_ATTEMPTS, UNLOCK_SHARE, WINDOW } from '../domain/progression';
 
 
@@ -14,7 +13,7 @@ export function Progress() {
   const activeDays = new Set(attempts.filter((a) => !a.deleted).map((a) => a.date));
   const streak = streakDays(activeDays, today, (d) => addDays(d, -1));
 
-  const motifsWithDrills = MOTIF_IDS.filter((m) => DRILLS.some((d) => d.motif === m));
+  const motifsWithDrills = MOTIF_IDS.filter((m) => ALL_DRILLS.some((d) => d.motif === m));
   const level = currentLevel(attempts, LEVELS, MAX_LEVEL);
   const stats = levelStats(attempts, LEVELS, level);
 

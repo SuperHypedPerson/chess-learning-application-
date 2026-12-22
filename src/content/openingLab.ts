@@ -88,6 +88,24 @@ export const OPENING_LINES: OpeningLine[] = [
   },
 ];
 
+OPENING_LINES.push({
+  id: 'queens-gambit-declined',
+  level: 3,
+  name: "Queen's Gambit Declined",
+  playerColor: 'white',
+  moves: ['d4', 'd5', 'c4', 'e6', 'Nc3', 'Nf6', 'Bg5', 'Be7', 'e3', 'O-O', 'Nf3', 'h6', 'Bh4', 'b6', 'cxd5', 'exd5', 'Bd3', 'Bb7'],
+  questions: [
+    { ply: 0, question: 'What does 1.d4 improve?', choices: ['The centre', 'King safety', 'Piece activity', 'Pawn structure'], answer: 0, hint: 'The pawn takes the centre and opens lines for the bishop on c1.' },
+    { ply: 2, question: 'What does 2.c4 improve?', choices: ['Attacks the centre', 'Develops a piece', 'Prepares castling', 'Wins material'], answer: 0, hint: 'c4 challenges the d5 pawn and fights for the centre.' },
+    { ply: 4, question: 'What does 3.Nc3 improve?', choices: ['Develops a piece', 'Prepares castling', 'Attacks the centre', 'Trades pieces'], answer: 0, hint: 'The knight comes out to c3 and supports the centre.' },
+    { ply: 6, question: 'What does 4.Bg5 improve?', choices: ['Develops a piece', 'Wins material', 'King safety', 'Pawn structure'], answer: 0, hint: 'The bishop leaves c1 for an active diagonal that pins the knight on f6 to the queen.' },
+    { ply: 8, question: 'What does 5.e3 improve?', choices: ['Opens the bishop on f1', 'Improves king safety', 'Attacks a piece', 'Trades pieces'], answer: 0, hint: 'The e-pawn leaves e2, so the bishop on f1 can come out.' },
+    { ply: 10, question: 'What does 6.Nf3 improve?', choices: ['Develops a piece', 'King safety', 'Wins a pawn', 'Trades pieces'], answer: 0, hint: 'The knight on g1 comes out and attacks the centre.' },
+    { ply: 12, question: 'What does 7.Bh4 improve?', choices: ['Keeps the bishop active', 'King safety', 'Wins a pawn', 'Trades pieces'], answer: 0, hint: 'The bishop keeps its diagonal toward the black king side before the pawns lock.' },
+    { ply: 14, question: 'What does 8.cxd5 improve?', choices: ['Changes the pawn structure', 'King safety', 'Develops a piece', 'Trades a bishop'], answer: 0, hint: 'Taking on d5 decides the pawn structure of the middlegame.' },
+  ],
+});
+
 export const EXIT_QUESTIONS: string[] = [
   'Have most of my pieces left their starting squares?',
   'Is the centre stable, with no pawn that can be won or traded badly?',

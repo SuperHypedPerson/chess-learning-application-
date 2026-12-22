@@ -4,12 +4,14 @@ Teo starts at about 230 Elo. Every training part should get harder as he improve
 
 ## Levels
 
-| Level | Rough strength | Drills and lessons | Lab lines | Bot |
+| Level | Puzzle rating (Lichess) | Drills and lessons | Lab lines | Bot |
 |---|---|---|---|---|
-| 1 | 230 to 400 Elo | hanging pieces, mate in one (back rank) | Giuoco Pianissimo | Beginner, Casual |
-| 2 | 400 to 600 Elo | knight forks, smothered mate in one | London System | Club |
-| 3 | 600 to 900 Elo | mate in two | (more lines to come) | Strong club |
-| 4 and up | to be written | pins, skewers, conversion, endgames | to be written | to be checked |
+| 1 | under 1100 | hanging pieces, forks, pins, back-rank and smothered mates in one, mate in two | Giuoco Pianissimo | Beginner, Casual |
+| 2 | 1100 to 1399 | knight forks, pins, smothered mate in one, the pin lesson | London System | Club |
+| 3 | 1400 to 1699 | mate in two, forks, back-rank mates, queen-and-king mate lesson | Queen's Gambit Declined | Strong club, Advanced |
+| 4 | 1700 and up | forks, pins, hanging pieces, mates, trade-when-ahead lesson | (more lines to come) | Expert |
+
+Drills and mates come from the Lichess puzzle database (CC0). Each puzzle is placed in a level by its rating. Rating bands are a starting ladder; tune them from results after 30 days.
 
 Each item has a `level`. Levels are a starting ladder. Tune them from results after 30 days.
 
@@ -26,7 +28,9 @@ Each item has a `level`. Levels are a starting ladder. Tune them from results af
 
 ## Known gaps
 
-- Level 3 has only six mate-in-two positions, found by a solver search (`scripts/find-mate-in-two.ts`). They are verified, but they are all king-and-queen endings. Level 3 needs real tactical positions.
-- Level 4 and up have no content yet. The top level shown today is 3, and the app says so.
-- Lab: two lines so far, one per level 1 and 2.
+- Puzzle set: 683 puzzles, capped at 30 per motif and level. Level 4 back-rank mates have only 4 puzzles, and level 4 smothered mates have 19. Some motif-and-level pairs have no puzzles at all. These are the first things to fill.
+- The shipped set is built by `scripts/build-puzzles.ts` from the Lichess database. Each puzzle passes chess.js and the mate solver before it ships; `src/content/drills.test.ts` checks them again.
+- Each puzzle's line is shown after the answer, but the app checks only the first move. Multi-move follow-ups are not graded yet.
+- Lessons: five in total, one per level 1 to 4 plus an extra at level 2 and 3. Lessons need more levels.
+- Lab: three lines, one per level 1 to 3. Level 4 has no line yet.
 - The bot step rule is simple. Teo's real results should decide whether it needs changing.
