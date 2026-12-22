@@ -22,8 +22,7 @@ interface GameState {
 export function Lab() {
   const { saveLabRun, attempts } = useProgress();
   const level = currentLevel(attempts, LEVELS, MAX_LEVEL);
-  const availableLines = OPENING_LINES.filter((l) => l.level <= level);
-  const [stage, setStage] = useState<Stage>('pick');
+    const [stage, setStage] = useState<Stage>('pick');
   const [line, setLine] = useState<OpeningLine | null>(null);
   const [board, setBoard] = useState<GameState>({ fen: new Chess().fen(), ply: 0 });
   const [pendingQ, setPendingQ] = useState<BookQuestion | null>(null);
@@ -193,11 +192,23 @@ export function Lab() {
         <div className="card">
           <h2>Pick a line you play</h2>
           <div className="choices">
-            {availableLines.map((l) => (
-              <button key={l.id} className="choice" onClick={() => startLine(l)}>{l.name}</button>
-            ))}
+            {OPENING_LINES.map((l) => {
+              const open = l.level <= level;
+              return (
+                <button
+                  key={l.id}
+                  className="choice"
+                  disabled={!open}
+                  onClick={() => startLine(l)}
+                  aria-label={open ? l.name : `${l.name}, unlocks at level ${l.level}`}
+                >
+                  {l.name}
+                  {!open && <span className="muted fine"> · unlocks at level {l.level}</span>}
+                </button>
+              );
+            })}
           </div>
-          <p className="muted fine">More lines, and your own imported games, come next.</p>
+          <p className="muted fine">Lines unlock as your level rises. Your own imported games come next.</p>
         </div>
       )}
 

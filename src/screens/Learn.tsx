@@ -18,19 +18,23 @@ export function Learn({ onStart, onGames }: { onStart: (ids: string[]) => void; 
       <div className="card">
         <h2>Lessons</h2>
         <ul className="plain-list">
-          {LESSONS.filter((l) => l.level <= level).map((l) => (
-            <li key={l.id}>
-              <span>
-                {l.title}
-                <span className="tag">{l.motif === 'routine' ? 'Routine' : MOTIFS[l.motif].name}</span>
-              </span>
-              {doneIds.has(l.id) ? (
-                <span className="muted">Done</span>
-              ) : (
-                <button className="secondary small" onClick={() => onStart([l.id])}>Start</button>
-              )}
-            </li>
-          ))}
+          {LESSONS.map((l) => {
+            const open = l.level <= level;
+            return (
+              <li key={l.id}>
+                <span>
+                  {l.title}
+                  <span className="tag">{l.motif === 'routine' ? 'Routine' : MOTIFS[l.motif].name}</span>
+                  {!open && <span className="tag">Level {l.level}</span>}
+                </span>
+                {doneIds.has(l.id) ? (
+                  <span className="muted">Done</span>
+                ) : (
+                  <button className="secondary small" disabled={!open} onClick={() => onStart([l.id])}>Start</button>
+                )}
+              </li>
+            );
+          })}
         </ul>
       </div>
       <div className="card">

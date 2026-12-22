@@ -126,6 +126,7 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   border-radius: 8px; overflow: hidden;
 }
 .drill .answer-bar { margin-top: 16px; }
+.drill .board-wrap { max-width: none; margin: 0 -8px; }
 .choices { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
 .choice { flex: 1 1 140px; }
 .choice.is-selected { border-color: var(--accent); }
@@ -162,7 +163,7 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .field { display: flex; flex-direction: column; gap: 6px; margin: 12px 0; font-size: 0.95rem; }
 .field input, .field textarea, .card textarea {
   font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line);
-  border-radius: 10px; padding: 10px 12px; min-height: 44px; width: 100%;
+  border-radius: 10px; padding: 10px 12px; min-height: 48px; width: 100%;
 }
 .card textarea { margin: 8px 0; }
 .yesno { margin: 12px 0; }
