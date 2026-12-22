@@ -1,5 +1,5 @@
 import { initializeApp, getApps, type FirebaseOptions } from 'firebase/app';
-import { getAuth, getRedirectResult, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signInWithRedirect, signOut, type User } from 'firebase/auth';
+import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
 import { collection, doc, getDocs, getFirestore, writeBatch } from 'firebase/firestore';
 import type { TableRecord } from '../storage/store';
 import type { SyncAdapter, TableName } from './adapter';
@@ -44,20 +44,12 @@ export function isNativeApp(): boolean {
 }
 
 export async function signInWithGoogle(): Promise<void> {
-  const auth = getAuth(app());
-  const provider = new GoogleAuthProvider();
-  // Not yet verified on a device: the redirect result is picked up by completeRedirectSignIn on the next launch.
+  // Google blocks sign-in inside embedded web views, so the Android app cannot use the popup or a redirect.
+  // It needs a native Google sign-in plugin, which is not set up yet (see SYNC.md).
   if (isNativeApp()) {
-    await signInWithRedirect(auth, provider);
-    return;
+    throw new Error('Google sign-in in the Android app is not set up yet. Use the web version to sign in.');
   }
-  await signInWithPopup(auth, provider);
-}
-
-/** Finish a redirect sign-in that started in the native shell. Safe to call on every launch. */
-export async function completeRedirectSignIn(): Promise<void> {
-  if (!firebaseConfigured()) return;
-  await getRedirectResult(getAuth(app()));
+  await signInWithPopup(getAuth(app()), new GoogleAuthProvider());
 }
 
 export async function signOutGoogle(): Promise<void> {

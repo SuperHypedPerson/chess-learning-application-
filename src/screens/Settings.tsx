@@ -11,11 +11,6 @@ function SyncCard() {
 
   useEffect(() => {
     if (!configured) return;
-    void import('../sync/firebase').then((m) => m.completeRedirectSignIn()).catch(() => undefined);
-  }, [configured]);
-
-  useEffect(() => {
-    if (!configured) return;
     let unsub: (() => void) | undefined;
     void import('../sync/firebase').then((m) => {
       unsub = m.watchUser((u) => setSignedIn(u !== null));
