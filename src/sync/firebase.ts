@@ -1,5 +1,6 @@
 import { initializeApp, getApps, type FirebaseOptions } from 'firebase/app';
-import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
+import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithCredential, signInWithPopup, signOut, type User } from 'firebase/auth';
+import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
 import { collection, doc, getDocs, getFirestore, writeBatch } from 'firebase/firestore';
 import type { TableRecord } from '../storage/store';
 import type { SyncAdapter, TableName } from './adapter';
@@ -44,10 +45,14 @@ export function isNativeApp(): boolean {
 }
 
 export async function signInWithGoogle(): Promise<void> {
-  // Google blocks sign-in inside embedded web views, so the Android app cannot use the popup or a redirect.
-  // It needs a native Google sign-in plugin, which is not set up yet (see SYNC.md).
+  // In the Capacitor app, Google sign-in runs through the native plugin. Google blocks sign-in inside web views,
+  // so the popup is only for the web. skipNativeAuth returns the Google token, which the Firebase web SDK then uses.
   if (isNativeApp()) {
-    throw new Error('Google sign-in in the Android app is not set up yet. Use the web version to sign in.');
+    const result = await FirebaseAuthentication.signInWithGoogle({ skipNativeAuth: true });
+    const cred = result.credential;
+    if (!cred?.idToken) throw new Error('Google sign-in returned no token.');
+    await signInWithCredential(getAuth(app()), GoogleAuthProvider.credential(cred.idToken, cred.accessToken ?? null));
+    return;
   }
   await signInWithPopup(getAuth(app()), new GoogleAuthProvider());
 }
