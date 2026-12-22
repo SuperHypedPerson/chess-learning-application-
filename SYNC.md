@@ -29,3 +29,7 @@ Run `npm run build` again. The Settings screen then shows **Sign in with Google*
 The web sign-in uses a popup, which the Android wrapper does not support. Before relying on it, the Android build needs the native Google sign-in plugin for Capacitor (`@capacitor-firebase/authentication`). This is the first check in the sync phase, as the spec says. It is not done yet.
 
 Firebase keeps your data in Google's cloud. What is stored: your Google account ID and name, and your progress (schedules, attempts, lab runs, game review notes). Game files are not uploaded.
+
+## Hosting the web app (optional, for opening it on a phone)
+
+After the first push to the development branch, turn on Pages once: Settings > Pages > Build and deployment > Source: GitHub Actions. The workflow in `.github/workflows/pages.yml` then publishes the app at `https://superhypedperson.github.io/chess-learning-application-/`.
