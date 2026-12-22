@@ -83,6 +83,36 @@ export const LESSONS: Lesson[] = [
     answer: 0,
     hint: 'Before you improve your own position, you have to know what the opponent is doing.',
   },
+  {
+    id: 'lesson-pin-01',
+    level: 2,
+    motif: 'pin',
+    title: 'The pin',
+    body: [
+      'A pin happens when a piece cannot move without exposing a more valuable piece behind it. Here the rook on e1 looks down the e-file at the knight, and the king stands behind the knight.',
+      'A pinned piece can still defend, but it cannot leave its line. Look for pins before you plan a move, because the pinned piece is often the one you can win.',
+    ],
+    fen: 'r3k3/4n3/8/8/8/8/8/4R1K1 w - - 0 1',
+    question: 'Which black piece is pinned?',
+    choices: ['The knight on e7', 'The rook on a8', 'The king on e8', 'No piece is pinned'],
+    answer: 0,
+    hint: 'Follow the e-file from the white rook. What stands in front of the black king?',
+  },
+  {
+    id: 'lesson-queenmate-01',
+    level: 3,
+    motif: 'mateTwo',
+    title: 'Queen and king mate',
+    body: [
+      'With a king and a queen against a lone king, mate is forced once your king covers the squares next to the enemy king. The queen then gives check on the last open line.',
+      'Bring your king up first. The queen alone cannot mate a king that has room to run.',
+    ],
+    fen: 'k7/8/1K6/8/8/8/8/7Q w - - 0 1',
+    question: 'White to move. Which move is checkmate?',
+    choices: ['Qh8#', 'Qa1+', 'Qb1', 'Qg1'],
+    answer: 0,
+    hint: 'The white king on b6 already covers a7 and b7. Which queen check leaves the king nowhere to go on the eighth rank?',
+  },
 ];
 
 export const LESSON_IDS = LESSONS.map((l) => l.id);

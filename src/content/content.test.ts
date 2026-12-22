@@ -19,6 +19,7 @@ describe('lesson content', () => {
       'lesson-fork-01': 'Nc7+',
       'lesson-backrank-01': 'Ra8#',
       'lesson-hanging-01': 'Rxd4',
+      'lesson-queenmate-01': 'Qh8#',
     };
     for (const [id, san] of Object.entries(moveAnswers)) {
       const l = LESSONS.find((x) => x.id === id)!;
