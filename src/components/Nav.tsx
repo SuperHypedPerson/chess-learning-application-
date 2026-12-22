@@ -1,10 +1,11 @@
-export type Route = 'today' | 'review' | 'progress' | 'settings' | 'drill';
+export type Route = 'today' | 'learn' | 'lab' | 'games' | 'review' | 'progress' | 'settings' | 'drill';
 
 const TABS: { id: Route; label: string }[] = [
   { id: 'today', label: 'Today' },
+  { id: 'learn', label: 'Learn' },
+  { id: 'lab', label: 'Lab' },
   { id: 'review', label: 'Review' },
   { id: 'progress', label: 'Progress' },
-  { id: 'settings', label: 'Settings' },
 ];
 
 export function Nav({ route, onNavigate }: { route: Route; onNavigate: (r: Route) => void }) {

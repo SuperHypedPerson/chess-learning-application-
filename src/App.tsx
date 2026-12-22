@@ -5,10 +5,15 @@ import { Drill, type SessionState } from './screens/Drill';
 import { Review } from './screens/Review';
 import { Progress } from './screens/Progress';
 import { Settings } from './screens/Settings';
+import { Learn } from './screens/Learn';
+import { Lesson } from './screens/Lesson';
+import { Lab } from './screens/Lab';
+import { GameReview } from './screens/GameReview';
+import { getItem } from './content';
 import { useProgress } from './state/ProgressContext';
 import { ymd } from './domain/dates';
 
-const ROUTES: Route[] = ['today', 'review', 'progress', 'settings', 'drill'];
+const ROUTES: Route[] = ['today', 'learn', 'lab', 'games', 'review', 'progress', 'settings', 'drill'];
 
 function routeFromHash(): Route {
   const h = window.location.hash.replace(/^#\/?/, '') as Route;
@@ -61,22 +66,34 @@ export function App() {
   const today = ymd(new Date());
 
   let body: React.ReactNode;
+  const runnerProps = {
+    session: session as SessionState,
+    onAdvance: () => setSession((s) => (s ? { ...s, index: s.index + 1 } : s)),
+    onFinish: (results: SessionState['results']) => {
+      setSummary({ correct: results.filter((r) => r.correct).length, total: results.length });
+      setSession(null);
+      go('today');
+    },
+  };
+
   if (route === 'drill' && session) {
-    body = (
-      <Drill
-        session={session}
-        onAdvance={() => setSession((s) => (s ? { ...s, index: s.index + 1 } : s))}
-        onFinish={(results) => {
-          setSummary({ correct: results.filter((r) => r.correct).length, total: results.length });
-          setSession(null);
-          go('today');
-        }}
-      />
-    );
+    const isLesson = getItem(session.ids[session.index])?.kind === 'lesson';
+    body = isLesson ? <Lesson {...runnerProps} /> : <Drill {...runnerProps} />;
+  } else if (route === 'learn') {
+    body = <Learn onStart={start} onGames={() => go('games')} />;
+  } else if (route === 'lab') {
+    body = <Lab />;
+  } else if (route === 'games') {
+    body = <GameReview />;
   } else if (route === 'review') {
     body = <Review today={today} onStart={start} />;
   } else if (route === 'progress') {
-    body = <Progress />;
+    body = (
+      <>
+        <Progress />
+        <div className="footer-actions"><button className="secondary" onClick={() => go('settings')}>Settings</button></div>
+      </>
+    );
   } else if (route === 'settings') {
     body = <Settings />;
   } else {

@@ -1,4 +1,4 @@
-import { DRILLS } from '../content/drills';
+import { CONTENT_IDS, getItem } from '../content';
 import { useProgress } from '../state/ProgressContext';
 import { dailyPlan, SESSION_SIZE, streakDays } from '../domain/session';
 import { addDays, daysBetween } from '../domain/dates';
@@ -6,7 +6,7 @@ import { dueItems } from '../domain/srs';
 
 export function Today({ today, onStart }: { today: string; onStart: (ids: string[]) => void }) {
   const { schedules, attempts } = useProgress();
-  const contentIds = DRILLS.map((d) => d.id);
+  const contentIds = CONTENT_IDS;
   const plan = dailyPlan(schedules, contentIds, today);
   const dueToday = dueItems(schedules, today);
   const upcoming = schedules
@@ -16,7 +16,7 @@ export function Today({ today, onStart }: { today: string; onStart: (ids: string
 
   const activeDays = new Set(attempts.filter((a) => !a.deleted).map((a) => a.date));
   const streak = streakDays(activeDays, today, (d) => addDays(d, -1));
-  const drillById = new Map(DRILLS.map((d) => [d.id, d]));
+
   const minutes = Math.max(1, Math.round(plan.length * 1.5));
 
   return (
@@ -59,7 +59,7 @@ export function Today({ today, onStart }: { today: string; onStart: (ids: string
           <h2>Coming up</h2>
           <ul className="plain-list">
             {upcoming.map((s) => {
-              const d = drillById.get(s.itemId);
+              const d = getItem(s.itemId);
               const days = daysBetween(today, s.due);
               return (
                 <li key={s.id}>

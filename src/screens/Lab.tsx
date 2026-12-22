@@ -1,0 +1,246 @@
+import { useState } from 'react';
+import { Chess } from 'chess.js';
+import { Board } from '../components/Board';
+import { OPENING_LINES, EXIT_QUESTIONS, PLANS, FEATURE_PROMPT, type OpeningLine, type BookQuestion } from '../content/openingLab';
+import { ROUTINE_QUESTIONS } from '../content/routine';
+import { useProgress } from '../state/ProgressContext';
+import { newId } from '../domain/ids';
+
+type Stage = 'pick' | 'book' | 'question' | 'exit' | 'plan' | 'feature' | 'saved';
+
+interface GameState {
+  fen: string;
+  ply: number; // index of the next half-move in the line
+}
+
+/** Play the book from the first move. Ask one development question on each White move. Stop at the first deviation. */
+export function Lab() {
+  const { saveLabRun } = useProgress();
+  const [stage, setStage] = useState<Stage>('pick');
+  const [line, setLine] = useState<OpeningLine | null>(null);
+  const [board, setBoard] = useState<GameState>({ fen: new Chess().fen(), ply: 0 });
+  const [pendingQ, setPendingQ] = useState<BookQuestion | null>(null);
+  const [qPicked, setQPicked] = useState<number | null>(null);
+  const [deviatedAt, setDeviatedAt] = useState<number | null>(null);
+  const [exitAnswers, setExitAnswers] = useState<(boolean | null)[]>([null, null, null]);
+  const [planId, setPlanId] = useState<string | null>(null);
+  const [planPiece, setPlanPiece] = useState('');
+  const [planSquare, setPlanSquare] = useState('');
+  const [planTarget, setPlanTarget] = useState('');
+  const [featureNote, setFeatureNote] = useState('');
+  const [message, setMessage] = useState<string | null>(null);
+
+  const orientation = 'white' as const;
+
+  function startLine(l: OpeningLine) {
+    setLine(l);
+    setBoard({ fen: new Chess().fen(), ply: 0 });
+    setDeviatedAt(null);
+    setMessage(null);
+    setStage('book');
+  }
+
+  // Black's book replies are played automatically, so the next move is always White's.
+  function playBlackReplies(fen: string, ply: number, l: OpeningLine): GameState {
+    const pos = new Chess(fen);
+    let p = ply;
+    while (p < l.moves.length && p % 2 === 1) {
+      pos.move(l.moves[p]);
+      p++;
+    }
+    return { fen: pos.fen(), ply: p };
+  }
+
+  function afterWhiteBookMove(next: GameState, l: OpeningLine) {
+    if (next.ply >= l.moves.length) {
+      setStage('exit');
+    } else {
+      setStage('book');
+    }
+    setBoard(next);
+  }
+
+  function onPlayerMove(from: string, to: string) {
+    if (!line || stage !== 'book') return;
+    const pos = new Chess(board.fen);
+    let san: string;
+    try {
+      san = pos.move({ from, to, promotion: 'q' }).san;
+    } catch {
+      return;
+    }
+    const expected = line.moves[board.ply];
+    if (san !== expected) {
+      // Off book: record the deviation and move on to the exit check.
+      setDeviatedAt(board.ply);
+      setMessage(`You left the book with ${san} (the line plays ${expected}). The off-book drill needs the engine, which comes in a later phase.`);
+      setBoard({ fen: pos.fen(), ply: board.ply + 1 });
+      setStage('exit');
+      return;
+    }
+    const after = { fen: pos.fen(), ply: board.ply + 1 };
+    const q = line.questions.find((x) => x.ply === board.ply) ?? null;
+    if (q) {
+      setPendingQ(q);
+      setQPicked(null);
+      setBoard(after);
+      setStage('question');
+    } else {
+      afterWhiteBookMove(playBlackReplies(after.fen, after.ply, line), line);
+    }
+  }
+
+  function answerQuestion(i: number) {
+    if (!line || !pendingQ || qPicked !== null) return;
+    setQPicked(i);
+  }
+
+  function continueAfterQuestion() {
+    if (!line) return;
+    afterWhiteBookMove(playBlackReplies(board.fen, board.ply, line), line);
+    setPendingQ(null);
+  }
+
+  const exitDone = exitAnswers.every((a) => a !== null);
+  const planReady = planId !== null && planPiece.trim() !== '' && planSquare.trim() !== '' && planTarget.trim() !== '';
+
+  async function save() {
+    if (!line) return;
+    const now = new Date().toISOString();
+    await saveLabRun({
+      id: newId(),
+      openingId: line.id,
+      deviatedAtPly: deviatedAt,
+      exitAnswers: exitAnswers.map((a) => a === true),
+      planId,
+      planPiece: planPiece.trim(),
+      planSquare: planSquare.trim(),
+      planTarget: planTarget.trim(),
+      featureNote: featureNote.trim(),
+      createdAt: now,
+      updatedAt: now,
+      deleted: false,
+    });
+    setStage('saved');
+  }
+
+  const interactive = stage === 'book';
+  const fen = board.fen;
+  const plan = PLANS.find((p) => p.id === planId);
+
+  return (
+    <section className="screen lab">
+      <header className="screen-head">
+        <h1>Middlegame lab</h1>
+        <p className="muted">Learn how to develop once the book ends.</p>
+      </header>
+
+      {stage === 'pick' && (
+        <div className="card">
+          <h2>Pick a line you play</h2>
+          <div className="choices">
+            {OPENING_LINES.map((l) => (
+              <button key={l.id} className="choice" onClick={() => startLine(l)}>{l.name}</button>
+            ))}
+          </div>
+          <p className="muted fine">More lines, and your own imported games, come next.</p>
+        </div>
+      )}
+
+      {stage !== 'pick' && (
+        <Board fen={fen} interactive={interactive} orientation={orientation} onMove={onPlayerMove} />
+      )}
+
+      {stage === 'book' && line && (
+        <div className="card">
+          <p className="lead">Play the book, move {Math.floor(board.ply / 2) + 1}.</p>
+          <p className="muted">Play White&apos;s book move on the board. Black&apos;s replies come from the book.</p>
+          {message && <p className="wrong-hint">{message}</p>}
+        </div>
+      )}
+
+      {stage === 'question' && pendingQ && (
+        <div className="card">
+          <p className="lead">{pendingQ.question}</p>
+          <div className="choices">
+            {pendingQ.choices.map((c, i) => (
+              <button
+                key={c}
+                className={`choice${qPicked === i ? (i === pendingQ.answer ? ' is-right' : ' is-wrong') : ''}`}
+                onClick={() => answerQuestion(i)}
+              >
+                {c}
+              </button>
+            ))}
+          </div>
+          {qPicked !== null && qPicked !== pendingQ.answer && (
+            <p className="wrong-hint">{pendingQ.hint} Pick again.</p>
+          )}
+          {qPicked === pendingQ.answer && (
+            <button className="primary" onClick={() => { setStage('book'); continueAfterQuestion(); }}>
+              Continue
+            </button>
+          )}
+        </div>
+      )}
+
+      {stage === 'exit' && (
+        <div className="card">
+          <h2>Exit check</h2>
+          <p className="muted">The book has ended{deviatedAt !== null ? ' early' : ''}. Answer honestly, for yourself.</p>
+          {message && <p className="wrong-hint">{message}</p>}
+          {EXIT_QUESTIONS.map((q, i) => (
+            <div key={q} className="yesno">
+              <p>{q}</p>
+              <div className="choices">
+                <button className={`choice${exitAnswers[i] === true ? ' is-selected' : ''}`} onClick={() => setExitAnswers(exitAnswers.map((a, j) => (j === i ? true : a)))}>Yes</button>
+                <button className={`choice${exitAnswers[i] === false ? ' is-selected' : ''}`} onClick={() => setExitAnswers(exitAnswers.map((a, j) => (j === i ? false : a)))}>No</button>
+              </div>
+            </div>
+          ))}
+          <button className="primary" disabled={!exitDone} onClick={() => setStage('plan')}>Next: name a plan</button>
+        </div>
+      )}
+
+      {stage === 'plan' && (
+        <div className="card">
+          <h2>Name a plan</h2>
+          <p className="muted">Ask the routine first:</p>
+          <ol className="plain-list numbered">
+            {ROUTINE_QUESTIONS.map((q) => (<li key={q}>{q}</li>))}
+          </ol>
+          <p className="lead">Write one plan, in this form.</p>
+          <label className="field">Worst-placed piece<input value={planPiece} onChange={(e) => setPlanPiece(e.target.value)} placeholder="e.g. bishop on c8" /></label>
+          <label className="field">Its better square<input value={planSquare} onChange={(e) => setPlanSquare(e.target.value)} placeholder="e.g. d7" /></label>
+          <label className="field">The threat or target that supports it<input value={planTarget} onChange={(e) => setPlanTarget(e.target.value)} placeholder="e.g. it defends the pawn on e6" /></label>
+          <p className="lead">Pick the plan that fits:</p>
+          <div className="choices stacked">
+            {PLANS.map((p) => (
+              <button key={p.id} className={`choice wide${planId === p.id ? ' is-selected' : ''}`} onClick={() => setPlanId(p.id)}>{p.name}</button>
+            ))}
+          </div>
+          {plan && <p className="explain">{plan.idea}</p>}
+          <button className="primary" disabled={!planReady} onClick={() => setStage('feature')}>Next: feature check</button>
+        </div>
+      )}
+
+      {stage === 'feature' && (
+        <div className="card">
+          <h2>Feature check</h2>
+          <p>{FEATURE_PROMPT}</p>
+          <textarea rows={4} value={featureNote} onChange={(e) => setFeatureNote(e.target.value)} placeholder="Threats against me. Squares and pieces that matter." />
+          <button className="primary" onClick={() => void save()}>Save this lab run</button>
+          <p className="muted fine">The off-book drill (the engine&apos;s best move, with a plain explanation) comes in a later phase.</p>
+        </div>
+      )}
+
+      {stage === 'saved' && (
+        <div className="card summary">
+          <p className="lead">Saved.</p>
+          <p>The lab reports its own results after 30 days: whether a plan was reached by about move 12 in your games.</p>
+          <button className="secondary" onClick={() => { setStage('pick'); setLine(null); setPlanId(null); setPlanPiece(''); setPlanSquare(''); setPlanTarget(''); setFeatureNote(''); setExitAnswers([null, null, null]); setDeviatedAt(null); setMessage(null); }}>Run another line</button>
+        </div>
+      )}
+    </section>
+  );
+}

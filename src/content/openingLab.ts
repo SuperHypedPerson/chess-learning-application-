@@ -1,0 +1,99 @@
+/**
+ * Opening-to-middlegame lab content. Starter set: one line, and questions for the moves of White.
+ * Teo and the coach-facing copy should review these before the lab is relied on.
+ */
+export interface BookQuestion {
+  ply: number; // index into `moves` where White is to play
+  question: string;
+  choices: string[];
+  answer: number;
+  hint: string;
+}
+
+export interface OpeningLine {
+  id: string;
+  name: string;
+  playerColor: 'white';
+  moves: string[]; // SAN, starting from the first move
+  questions: BookQuestion[];
+}
+
+export const OPENING_LINES: OpeningLine[] = [
+  {
+    id: 'giuoco-pianissimo',
+    name: 'Italian: Giuoco Pianissimo',
+    playerColor: 'white',
+    moves: ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Bc5', 'c3', 'Nf6', 'd3', 'd6', 'O-O', 'O-O'],
+    questions: [
+      {
+        ply: 0,
+        question: 'What does 1.e4 improve?',
+        choices: ['The centre', 'King safety', 'Pawn structure', 'Piece activity'],
+        answer: 0,
+        hint: 'It takes space in the centre and opens lines for the bishop and queen.',
+      },
+      {
+        ply: 2,
+        question: 'What does 2.Nf3 improve?',
+        choices: ['Attacks the centre', 'Develops a piece', 'Prepares castling', 'Wins material'],
+        answer: 1,
+        hint: 'The knight comes out from g1 and attacks the pawn on e5.',
+      },
+      {
+        ply: 4,
+        question: 'What does 3.Bc4 improve?',
+        choices: ['Develops a piece', 'Prepares castling', 'Attacks the centre', 'Trades pieces'],
+        answer: 0,
+        hint: 'The bishop goes to an active diagonal aimed at f7.',
+      },
+      {
+        ply: 6,
+        question: 'What does 4.c3 improve?',
+        choices: ['Controls the centre', 'Improves king safety', 'Attacks a piece', 'Trades pieces'],
+        answer: 0,
+        hint: 'c3 prepares d4, a pawn that challenges the centre.',
+      },
+      {
+        ply: 8,
+        question: 'What does 5.d3 improve?',
+        choices: ['Controls the centre', 'Opens the bishop on c1', 'Attacks the knight', 'Improves king safety'],
+        answer: 1,
+        hint: 'The pawn leaves d2, so the bishop on c1 can come out.',
+      },
+      {
+        ply: 10,
+        question: 'What does 6.O-O improve?',
+        choices: ['Attacks the centre', 'King safety', 'Wins a pawn', 'Trades pieces'],
+        answer: 1,
+        hint: 'The king moves to safety and the rook joins the centre.',
+      },
+    ],
+  },
+];
+
+export const EXIT_QUESTIONS: string[] = [
+  'Have most of my pieces left their starting squares?',
+  'Is the centre stable, with no pawn that can be won or traded badly?',
+  'Is my king safety settled, with no open lines toward it?',
+];
+
+export interface PlanOption {
+  id: string;
+  name: string;
+  /** The idea behind the plan, shown after the player picks one. */
+  idea: string;
+}
+
+export const PLANS: PlanOption[] = [
+  { id: 'open-file', name: 'Open a file for a rook', idea: 'Trade the pawns on one file so a rook can use it.' },
+  { id: 'trade-ahead', name: 'Trade active pieces when ahead', idea: 'With more material, simplify by trading the pieces that give the opponent counterplay.' },
+  { id: 'attack-weak-pawn', name: 'Attack a weak pawn', idea: 'Bring pieces to a pawn that cannot be defended easily.' },
+  { id: 'kingside-attack', name: 'Build an attack on the kingside', idea: 'Gather pieces near the enemy king, using pawn storms and open files.' },
+  { id: 'pawn-break', name: 'Prepare a pawn break', idea: 'Add a supporting piece, then push a pawn to open lines.' },
+  { id: 'improve-worst', name: 'Improve the worst-placed piece', idea: 'Find the piece with the least to do and move it to a square where it works.' },
+  { id: 'best-square', name: 'Put a piece on its best square', idea: 'A knight on an outpost or a bishop on a long diagonal is worth a tempo.' },
+  { id: 'centre-control', name: 'Control the centre with pieces', idea: 'Place pieces so the central squares are covered before pawns move.' },
+];
+
+export const FEATURE_PROMPT =
+  'Before each move, write down the threats against you and the squares and pieces that matter. Looking for these features is the habit this step trains.';

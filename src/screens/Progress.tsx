@@ -5,6 +5,7 @@ import { addDays, ymd } from '../domain/dates';
 import { streakDays } from '../domain/session';
 import { useProgress } from '../state/ProgressContext';
 
+
 export function Progress() {
   const { attempts } = useProgress();
   const today = ymd(new Date());

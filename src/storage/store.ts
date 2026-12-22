@@ -12,18 +12,53 @@ export interface SettingsRecord {
   deleted: boolean;
 }
 
+export interface LabRunRecord {
+  id: string;
+  openingId: string;
+  deviatedAtPly: number | null;
+  exitAnswers: boolean[]; // answers to the exit check, in order
+  planId: string | null;
+  planPiece: string;
+  planSquare: string;
+  planTarget: string;
+  featureNote: string;
+  createdAt: string;
+  updatedAt: string;
+  deleted: boolean;
+}
+
+export interface GameReviewRecord {
+  id: string;
+  title: string;
+  pgn: string; // stored on this device only, never uploaded
+  moveIndex: number; // the move the player named as the mistake (0-based half-move)
+  betterMove: string | null; // SAN the player found
+  routineNotes: string[]; // answers to the four routine questions
+  createdAt: string;
+  updatedAt: string;
+  deleted: boolean;
+}
+
 export interface Snapshot {
   schedules: ScheduleRecord[];
   attempts: AttemptRecord[];
   settings: SettingsRecord | null;
+  labRuns: LabRunRecord[];
+  gameReviews: GameReviewRecord[];
 }
+
+export type TableRecord = {
+  schedules: ScheduleRecord;
+  attempts: AttemptRecord;
+  settings: SettingsRecord;
+  labRuns: LabRunRecord;
+  gameReviews: GameReviewRecord;
+};
 
 export interface ProgressStore {
   load(): Promise<Snapshot>;
   /** Insert or replace one record, matched by `id`. */
-  put(table: 'schedules', record: ScheduleRecord): Promise<void>;
-  put(table: 'attempts', record: AttemptRecord): Promise<void>;
-  put(table: 'settings', record: SettingsRecord): Promise<void>;
+  put<T extends keyof TableRecord>(table: T, record: TableRecord[T]): Promise<void>;
   /** Remove everything on this device. */
   clearAll(): Promise<void>;
 }

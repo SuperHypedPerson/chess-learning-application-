@@ -1,18 +1,12 @@
-import type { ScheduleRecord } from '../domain/srs';
-import type { AttemptRecord } from '../domain/strength';
-import type { ProgressStore, Snapshot, SettingsRecord } from './store';
+import type { ProgressStore, Snapshot, TableRecord } from './store';
 
 const KEY = 'chess-drills:v1';
 
-interface Shape {
-  schedules: ScheduleRecord[];
-  attempts: AttemptRecord[];
-  settings: SettingsRecord | null;
-}
+type Shape = Omit<Snapshot, 'settings'> & { settings: Snapshot['settings'] };
 
-const EMPTY: Shape = { schedules: [], attempts: [], settings: null };
+const EMPTY: Shape = { schedules: [], attempts: [], settings: null, labRuns: [], gameReviews: [] };
 
-/** Device-only store in localStorage. Phase 1 uses this; IndexedDB can replace it without touching callers. */
+/** Device-only store in localStorage. Phase 1 and 2 use this. IndexedDB can replace it without touching callers. */
 export class LocalProgressStore implements ProgressStore {
   private read(): Shape {
     try {
@@ -23,6 +17,8 @@ export class LocalProgressStore implements ProgressStore {
         schedules: parsed.schedules ?? [],
         attempts: parsed.attempts ?? [],
         settings: parsed.settings ?? null,
+        labRuns: parsed.labRuns ?? [],
+        gameReviews: parsed.gameReviews ?? [],
       };
     } catch {
       return { ...EMPTY };
@@ -37,19 +33,14 @@ export class LocalProgressStore implements ProgressStore {
     return this.read();
   }
 
-  async put(table: 'schedules', record: ScheduleRecord): Promise<void>;
-  async put(table: 'attempts', record: AttemptRecord): Promise<void>;
-  async put(table: 'settings', record: SettingsRecord): Promise<void>;
-  async put(table: 'schedules' | 'attempts' | 'settings', record: ScheduleRecord | AttemptRecord | SettingsRecord): Promise<void> {
+  async put<T extends keyof TableRecord>(table: T, record: TableRecord[T]): Promise<void> {
     const shape = this.read();
-    if (table === 'schedules') {
-      const r = record as ScheduleRecord;
-      shape.schedules = [...shape.schedules.filter((x) => x.id !== r.id), r];
-    } else if (table === 'attempts') {
-      const r = record as AttemptRecord;
-      shape.attempts = [...shape.attempts.filter((x) => x.id !== r.id), r];
+    if (table === 'settings') {
+      shape.settings = record as TableRecord['settings'];
     } else {
-      shape.settings = record as SettingsRecord;
+      const rows = shape[table] as Array<{ id: string }>;
+      const id = (record as { id: string }).id;
+      (shape[table] as Array<unknown>) = [...rows.filter((x) => x.id !== id), record];
     }
     this.write(shape);
   }

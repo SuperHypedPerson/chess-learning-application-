@@ -1,4 +1,4 @@
-import { DRILLS } from '../content/drills';
+import { getItem } from '../content';
 import { MOTIFS } from '../domain/motifs';
 import { dueItems, daysUntilDue } from '../domain/srs';
 import { useProgress } from '../state/ProgressContext';
@@ -7,7 +7,6 @@ import { SESSION_SIZE } from '../domain/session';
 export function Review({ today, onStart }: { today: string; onStart: (ids: string[]) => void }) {
   const { schedules } = useProgress();
   const due = dueItems(schedules, today);
-  const byId = new Map(DRILLS.map((d) => [d.id, d]));
   const ids = due.map((s) => s.itemId).slice(0, SESSION_SIZE);
 
   return (
@@ -31,12 +30,12 @@ export function Review({ today, onStart }: { today: string; onStart: (ids: strin
         ) : (
           <ul className="plain-list">
             {due.map((s) => {
-              const d = byId.get(s.itemId);
+              const d = getItem(s.itemId);
               return (
                 <li key={s.id}>
                   <span>
                     {d?.title ?? s.itemId}
-                    <span className="tag">{d ? MOTIFS[d.motif].name : ''}</span>
+                    <span className="tag">{d ? (d.motif === 'routine' ? 'Routine' : MOTIFS[d.motif].name) : ''}</span>
                   </span>
                   <span className="muted">
                     {daysUntilDue(s, today) === 0 ? 'due today' : 'overdue'}
