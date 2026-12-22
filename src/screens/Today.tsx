@@ -1,0 +1,78 @@
+import { DRILLS } from '../content/drills';
+import { useProgress } from '../state/ProgressContext';
+import { dailyPlan, SESSION_SIZE, streakDays } from '../domain/session';
+import { addDays, daysBetween } from '../domain/dates';
+import { dueItems } from '../domain/srs';
+
+export function Today({ today, onStart }: { today: string; onStart: (ids: string[]) => void }) {
+  const { schedules, attempts } = useProgress();
+  const contentIds = DRILLS.map((d) => d.id);
+  const plan = dailyPlan(schedules, contentIds, today);
+  const dueToday = dueItems(schedules, today);
+  const upcoming = schedules
+    .filter((s) => !s.deleted && s.due > today)
+    .sort((a, b) => (a.due < b.due ? -1 : 1))
+    .slice(0, 3);
+
+  const activeDays = new Set(attempts.filter((a) => !a.deleted).map((a) => a.date));
+  const streak = streakDays(activeDays, today, (d) => addDays(d, -1));
+  const drillById = new Map(DRILLS.map((d) => [d.id, d]));
+  const minutes = Math.max(1, Math.round(plan.length * 1.5));
+
+  return (
+    <section className="screen">
+      <header className="screen-head">
+        <h1>Today</h1>
+        <p className="muted">
+          {streak > 0 ? `${streak}-day streak` : 'Start a streak today'}
+        </p>
+      </header>
+
+      <div className="card hero">
+        {plan.length > 0 ? (
+          <>
+            <p className="lead">
+              {plan.length} {plan.length === 1 ? 'item' : 'items'}, about {minutes} minutes.
+            </p>
+            <p className="muted">
+              {dueToday.length > 0
+                ? `${Math.min(dueToday.length, SESSION_SIZE)} due for review, the rest are new.`
+                : 'Nothing due for review. These are new drills.'}
+            </p>
+            <button className="primary" onClick={() => onStart(plan)}>
+              Start today&apos;s session
+            </button>
+          </>
+        ) : (
+          <>
+            <p className="lead">You are caught up.</p>
+            <p className="muted">Nothing is due and every drill has been seen. Practise any of them again.</p>
+            <button className="primary" onClick={() => onStart(contentIds.slice(0, SESSION_SIZE))}>
+              Practise anyway
+            </button>
+          </>
+        )}
+      </div>
+
+      {upcoming.length > 0 && (
+        <div className="card">
+          <h2>Coming up</h2>
+          <ul className="plain-list">
+            {upcoming.map((s) => {
+              const d = drillById.get(s.itemId);
+              const days = daysBetween(today, s.due);
+              return (
+                <li key={s.id}>
+                  <span>{d ? d.title : s.itemId}</span>
+                  <span className="muted">{days === 1 ? 'tomorrow' : `in ${days} days`}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+
+
+    </section>
+  );
+}
