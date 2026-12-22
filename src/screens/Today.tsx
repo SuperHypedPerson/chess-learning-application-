@@ -1,7 +1,8 @@
-import { CONTENT_IDS, LEVELS, MAX_LEVEL, getItem } from '../content';
+import { CONTENT_IDS, LEVELS, MAX_LEVEL, PLAN_ITEMS, getItem } from '../content';
+import { adaptivePlan } from '../domain/adaptive';
 import { currentLevel, unlockedIds } from '../domain/progression';
 import { useProgress } from '../state/ProgressContext';
-import { dailyPlan, SESSION_SIZE, streakDays } from '../domain/session';
+import { SESSION_SIZE, streakDays } from '../domain/session';
 import { addDays, daysBetween } from '../domain/dates';
 import { dueItems } from '../domain/srs';
 import { motifStrength } from '../domain/strength';
@@ -11,7 +12,7 @@ export function Today({ today, onStart }: { today: string; onStart: (ids: string
   const { schedules, attempts } = useProgress();
   const level = currentLevel(attempts, LEVELS, MAX_LEVEL);
   const contentIds = unlockedIds(CONTENT_IDS, LEVELS, level);
-  const plan = dailyPlan(schedules, contentIds, today);
+  const plan = adaptivePlan(schedules, attempts, PLAN_ITEMS, today);
   const dueToday = dueItems(schedules, today);
   const upcoming = schedules
     .filter((s) => !s.deleted && s.due > today)

@@ -4,8 +4,26 @@ import { motifStrength, STRENGTH_WINDOW } from '../domain/strength';
 import { addDays, ymd } from '../domain/dates';
 import { streakDays } from '../domain/session';
 import { useProgress } from '../state/ProgressContext';
+import { coachReport } from '../domain/coach';
 import { currentLevel, levelStats, MIN_ATTEMPTS, UNLOCK_SHARE, WINDOW } from '../domain/progression';
 
+
+function CoachCard() {
+  const { attempts, labRuns, gameReviews, botGames } = useProgress();
+  const r = coachReport({ attempts, labRuns, gameReviews, botGames });
+  return (
+    <div className="card">
+      <h2>Coach</h2>
+      <p className="lead">{r.headline}</p>
+      <ul className="plain-list">
+        {r.lines.map((l) => (
+          <li key={l}><span>{l}</span></li>
+        ))}
+      </ul>
+      <p className="muted fine">The coach works on this device only. It reads your results and writes plain advice.</p>
+    </div>
+  );
+}
 
 export function Progress() {
   const { attempts } = useProgress();
@@ -26,6 +44,7 @@ export function Progress() {
         </p>
       </header>
 
+      <CoachCard />
       <div className="card">
         <h2>Level {level} of {MAX_LEVEL}</h2>
         {level < MAX_LEVEL ? (
