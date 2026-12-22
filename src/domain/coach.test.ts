@@ -63,6 +63,6 @@ describe('built-in coach', () => {
     const pgn = '[SetUp "1"]\n[FEN "5r1k/8/8/8/8/5N2/6P1/4K3 w - - 0 1"]\n\n1. g3 Rxf3 0-1';
     const bots = [{ result: '0-1', deleted: false, pgn }, { result: '0-1', deleted: false, pgn }];
     const r = coachReport({ ...empty, botGames: bots });
-    expect(r.lines.join(' ')).toContain('In 2 of your last 2 games you left a piece undefended');
+    expect(r.lines.join(' ')).toContain('In 2 of your last 2 games you left a piece not protected');
   });
 });

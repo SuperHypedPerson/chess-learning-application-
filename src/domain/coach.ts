@@ -115,7 +115,7 @@ export function coachReport(input: CoachInput): CoachReport {
   const habits = gameHabits(habitGames);
   if (habits.games >= 2 && habits.gamesLeftHanging >= 2) {
     lines.push(
-      `In ${habits.gamesLeftHanging} of your last ${habits.games} games you left a piece undefended after one of your moves. Before each move, ask what it leaves loose.`,
+      `In ${habits.gamesLeftHanging} of your last ${habits.games} games you left a piece not protected after one of your moves. Before each move, ask what it leaves loose.`,
     );
   }
   if (habits.games >= 2 && habits.gamesMissedFree >= 2) {

@@ -44,10 +44,10 @@ export function explainPosition(fen: string): string[] {
   const mover = game.turn();
   const lines: string[] = [];
   for (const e of exposedPieces(game, mover)) {
-    lines.push(`Your ${describe(e.piece, e.square)} is undefended, and the ${describe(e.attackerPiece, e.attacker)} attacks it.`);
+    lines.push(`Your ${describe(e.piece, e.square)} is not protected, and the ${describe(e.attackerPiece, e.attacker)} attacks it.`);
   }
   for (const e of exposedPieces(game, other(mover))) {
-    lines.push(`The ${describe(e.piece, e.square)} is undefended, and your ${describe(e.attackerPiece, e.attacker)} can take it.`);
+    lines.push(`The ${describe(e.piece, e.square)} is not protected, and your ${describe(e.attackerPiece, e.attacker)} can take it.`);
   }
   return lines;
 }
@@ -85,7 +85,7 @@ export function explainMove(fen: string, san: string): MoveExplanation {
   const missed = move.captured ? 0 : freeBefore.length;
   if (missed > 0) {
     const e = freeBefore[0];
-    lines.push(`The ${describe(e.piece, e.square)} was undefended and you could have won it.`);
+    lines.push(`The ${describe(e.piece, e.square)} was not protected, and you could have won it.`);
   }
 
   const looseAfter = exposedPieces(game, mover);
@@ -93,15 +93,31 @@ export function explainMove(fen: string, san: string): MoveExplanation {
   for (const e of looseAfter) {
     const wasLoose = looseBefore.some((b) => b.square === e.square);
     if (e.square === move.to) {
-      lines.push(`Your ${describe(e.piece, e.square)} is undefended after this move, and the ${describe(e.attackerPiece, e.attacker)} can take it.`);
+      lines.push(`Your ${describe(e.piece, e.square)} is not protected after this move, and the ${describe(e.attackerPiece, e.attacker)} can take it.`);
       leftHanging += 1;
     } else if (!wasLoose) {
-      lines.push(`Your move left the ${describe(e.piece, e.square)} undefended; the ${describe(e.attackerPiece, e.attacker)} attacks it.`);
+      lines.push(`Your move left the ${describe(e.piece, e.square)} not protected; the ${describe(e.attackerPiece, e.attacker)} attacks it.`);
       leftHanging += 1;
     } else {
       lines.push(`The ${describe(e.piece, e.square)} was already attacked by the ${describe(e.attackerPiece, e.attacker)} and still is.`);
     }
   }
-  if (lines.length === 0) lines.push('After this move, none of your pieces is left undefended.');
+  // The moved piece is not loose, but an enemy piece can still take it: say who, and who defends it.
+  if (!looseAfter.some((e) => e.square === move.to) && move.piece !== 'k') {
+    const enemy = game.attackers(move.to, other(mover));
+    const friend = game.attackers(move.to, mover);
+    if (enemy.length > 0 && friend.length > 0) {
+      const en = game.get(enemy[0]);
+      const fr = game.get(friend[0]);
+      if (!en || !fr) return { lines, leftHanging, missedFree: missed > 0 ? 1 : 0 };
+      lines.push(
+        `Your ${describe(NAMES[move.piece], move.to)} can be taken by the ${describe(NAMES[en.type], enemy[0])}, but your ${NAMES[fr.type]} on ${friend[0]} protects it.`,
+      );
+    }
+  }
+  // The main reason first: check, then what the move exposes, then what it gained, then old threats.
+  const rank = (l: string) => (l.startsWith('That ') ? 0 : l.startsWith('You won') ? 2 : l.includes('already attacked') ? 3 : 1);
+  lines.sort((a, b) => rank(a) - rank(b));
+  if (lines.length === 0) lines.push('After this move, none of your pieces is left unprotected.');
   return { lines, leftHanging, missedFree: missed > 0 ? 1 : 0 };
 }
