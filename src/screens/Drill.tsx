@@ -161,7 +161,7 @@ export function Drill({
     <section className="screen drill">
       <header className="screen-head">
         <p className="muted">
-          {session.index + 1} of {session.ids.length}
+          Drill {session.index + 1} of {session.ids.length}
         </p>
         <h1>{item.title}</h1>
       </header>
@@ -198,6 +198,9 @@ export function Drill({
               Motif named: {MOTIFS[chosen!].name}.
               {remaining !== null && <> Time left: {remaining}s.</>}
             </p>
+            <button className="secondary" onClick={() => finish(false, '', fen)}>
+              Show answer
+            </button>
           </>
         )}
 
@@ -206,10 +209,14 @@ export function Drill({
             <p className={`result ${correctNow ? 'is-right' : 'is-wrong'}`}>
               {correctNow ? 'Correct.' : 'Not this time.'}
             </p>
-            <p>
-              You played <strong>{playedSan}</strong>
-              {moveOk ? '' : `. The answer was ${solutionText}`}.
-            </p>
+            {playedSan ? (
+              <p>
+                You played <strong>{playedSan}</strong>
+                {moveOk ? '' : `. The answer was ${solutionText}`}.
+              </p>
+            ) : (
+              <p>The answer was {solutionText}.</p>
+            )}
             {!motifRight && <p>The motif was {MOTIFS[item.motif].name}. {MOTIFS[item.motif].idea}</p>}
             <p className="explain">{item.explanation}</p>
             <button className="primary" onClick={next}>

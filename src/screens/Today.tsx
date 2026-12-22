@@ -4,6 +4,8 @@ import { useProgress } from '../state/ProgressContext';
 import { dailyPlan, SESSION_SIZE, streakDays } from '../domain/session';
 import { addDays, daysBetween } from '../domain/dates';
 import { dueItems } from '../domain/srs';
+import { motifStrength } from '../domain/strength';
+import { MOTIFS, MOTIF_IDS } from '../domain/motifs';
 
 export function Today({ today, onStart }: { today: string; onStart: (ids: string[]) => void }) {
   const { schedules, attempts } = useProgress();
@@ -18,6 +20,11 @@ export function Today({ today, onStart }: { today: string; onStart: (ids: string
 
   const activeDays = new Set(attempts.filter((a) => !a.deleted).map((a) => a.date));
   const streak = streakDays(activeDays, today, (d) => addDays(d, -1));
+
+  const strengths = MOTIF_IDS.flatMap((id) => {
+    const st = motifStrength(attempts, id);
+    return st ? [{ id, name: MOTIFS[id].name, share: st.share }] : [];
+  });
 
   const minutes = Math.max(1, Math.round(plan.length * 1.9));
   const dueIds = new Set(dueToday.map((d) => d.itemId));
@@ -70,6 +77,24 @@ export function Today({ today, onStart }: { today: string; onStart: (ids: string
                 </li>
               );
             })}
+          </ul>
+        </div>
+      )}
+
+      {strengths.length > 0 && (
+        <div className="card">
+          <h2>Motif strength</h2>
+          <p className="muted fine">Share correct over your last 20 attempts.</p>
+          <ul className="plain-list">
+            {strengths.map((m) => (
+              <li key={m.id}>
+                <span>{m.name}</span>
+                <span className="strength">
+                  <span className="strength-bar"><i style={{ width: `${Math.round(m.share * 100)}%` }} /></span>
+                  <span className="muted fine">{Math.round(m.share * 100)}%</span>
+                </span>
+              </li>
+            ))}
           </ul>
         </div>
       )}
