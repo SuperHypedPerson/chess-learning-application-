@@ -1,9 +1,12 @@
 import { LESSONS } from '../content/lessons';
 import { useProgress } from '../state/ProgressContext';
+import { currentLevel } from '../domain/progression';
+import { LEVELS, MAX_LEVEL } from '../content';
 import { MOTIFS } from '../domain/motifs';
 
 export function Learn({ onStart, onGames }: { onStart: (ids: string[]) => void; onGames: () => void }) {
   const { attempts } = useProgress();
+  const level = currentLevel(attempts, LEVELS, MAX_LEVEL);
   const doneIds = new Set(attempts.filter((a) => a.correct && !a.deleted).map((a) => a.itemId));
 
   return (
@@ -15,7 +18,7 @@ export function Learn({ onStart, onGames }: { onStart: (ids: string[]) => void; 
       <div className="card">
         <h2>Lessons</h2>
         <ul className="plain-list">
-          {LESSONS.map((l) => (
+          {LESSONS.filter((l) => l.level <= level).map((l) => (
             <li key={l.id}>
               <span>
                 {l.title}

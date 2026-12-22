@@ -5,6 +5,7 @@ import type { MotifId } from '../domain/motifs';
  * Counts as done when the question is answered correctly.
  */
 export interface Lesson {
+  level: number;
   id: string; // prefixed "lesson-" so it can share the review schedule with drills
   motif: MotifId | 'routine';
   title: string;
@@ -19,6 +20,7 @@ export interface Lesson {
 export const LESSONS: Lesson[] = [
   {
     id: 'lesson-fork-01',
+    level: 2,
     motif: 'fork',
     title: 'The knight fork',
     body: [
@@ -33,6 +35,7 @@ export const LESSONS: Lesson[] = [
   },
   {
     id: 'lesson-backrank-01',
+    level: 1,
     motif: 'backRank',
     title: 'The back-rank mate',
     body: [
@@ -47,6 +50,7 @@ export const LESSONS: Lesson[] = [
   },
   {
     id: 'lesson-hanging-01',
+    level: 1,
     motif: 'hangingPiece',
     title: 'The undefended queen',
     body: [
@@ -61,6 +65,7 @@ export const LESSONS: Lesson[] = [
   },
   {
     id: 'lesson-routine-01',
+    level: 1,
     motif: 'routine',
     title: 'Ask before you move',
     body: [

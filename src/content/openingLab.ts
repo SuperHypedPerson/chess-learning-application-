@@ -12,6 +12,7 @@ export interface BookQuestion {
 
 export interface OpeningLine {
   id: string;
+  level: number; // the lowest player level that unlocks this line
   name: string;
   playerColor: 'white';
   moves: string[]; // SAN, starting from the first move
@@ -21,6 +22,7 @@ export interface OpeningLine {
 export const OPENING_LINES: OpeningLine[] = [
   {
     id: 'giuoco-pianissimo',
+    level: 1,
     name: 'Italian: Giuoco Pianissimo',
     playerColor: 'white',
     moves: ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Bc5', 'c3', 'Nf6', 'd3', 'd6', 'O-O', 'O-O'],
@@ -67,6 +69,21 @@ export const OPENING_LINES: OpeningLine[] = [
         answer: 1,
         hint: 'The king moves to safety and the rook joins the centre.',
       },
+    ],
+  },
+  {
+    id: 'london-system',
+    level: 2,
+    name: 'London System',
+    playerColor: 'white',
+    moves: ['d4', 'd5', 'Bf4', 'Nf6', 'e3', 'e6', 'Nf3', 'c5', 'c3', 'Nc6', 'Nbd2', 'Bd6'],
+    questions: [
+      { ply: 0, question: 'What does 1.d4 improve?', choices: ['The centre', 'King safety', 'Piece activity', 'Pawn structure'], answer: 0, hint: 'The pawn takes the centre and opens a diagonal for the bishop on c1.' },
+      { ply: 2, question: 'What does 2.Bf4 improve?', choices: ['Attacks the centre', 'Develops a piece', 'Prepares castling', 'Wins material'], answer: 1, hint: 'The bishop leaves c1 before the pawn chain blocks it, so it develops outside the chain.' },
+      { ply: 4, question: 'What does 3.e3 improve?', choices: ['Opens the bishop on f1', 'Improves king safety', 'Attacks a piece', 'Trades pieces'], answer: 0, hint: 'The e-pawn leaves e2, so the bishop on f1 has a diagonal.' },
+      { ply: 6, question: 'What does 4.Nf3 improve?', choices: ['Attacks the centre', 'Develops a piece', 'Prepares castling', 'Wins material'], answer: 1, hint: 'The knight comes out from g1 and attacks the centre.' },
+      { ply: 8, question: 'What does 5.c3 improve?', choices: ['Controls the centre', 'Opens the bishop on c1', 'Attacks the knight', 'Improves king safety'], answer: 0, hint: 'c3 supports the centre and prepares a knight on d2.' },
+      { ply: 10, question: 'What does 6.Nbd2 improve?', choices: ['Develops a piece', 'King safety', 'Wins a pawn', 'Trades pieces'], answer: 0, hint: 'The b1 knight comes out to d2, where it supports the centre.' },
     ],
   },
 ];

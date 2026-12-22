@@ -15,3 +15,13 @@ export const BOT_LEVELS: BotLevel[] = [
   { id: 'club', label: 'Club', skill: 8, depth: 4 },
   { id: 'strong-club', label: 'Strong club', skill: 13, depth: 8 },
 ];
+
+/** Bot level index to start from: one step up after each win, one step down after each loss, held after a draw. */
+export function nextBotIndex(results: Array<'win' | 'loss' | 'draw'>, count: number): number {
+  let i = 0;
+  for (const r of results) {
+    if (r === 'win') i = Math.min(count - 1, i + 1);
+    else if (r === 'loss') i = Math.max(0, i - 1);
+  }
+  return i;
+}

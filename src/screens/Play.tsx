@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Chess } from 'chess.js';
 import { Board } from '../components/Board';
-import { BOT_LEVELS, type BotLevel } from '../content/botLevels';
+import { BOT_LEVELS, nextBotIndex, type BotLevel } from '../content/botLevels';
 import { getEngine } from '../engine/uci';
 import { newId } from '../domain/ids';
 import { useProgress } from '../state/ProgressContext';
@@ -10,8 +10,13 @@ type Result = '1-0' | '0-1' | '1/2-1/2' | '*';
 
 /** Play a whole game against the engine at a chosen strength. The game is saved on this device when it ends. */
 export function Play() {
-  const { saveBotGame } = useProgress();
-  const [level, setLevel] = useState<BotLevel>(BOT_LEVELS[0]);
+  const { saveBotGame, botGames } = useProgress();
+  const outcomes = botGames
+    .filter((g) => !g.deleted && g.result !== '*')
+    .sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1))
+    .map((g) => (g.result === '1-0' ? 'win' : g.result === '0-1' ? 'loss' : 'draw') as 'win' | 'loss' | 'draw');
+  const suggested = BOT_LEVELS[nextBotIndex(outcomes, BOT_LEVELS.length)];
+  const [level, setLevel] = useState<BotLevel>(suggested);
   const [fen, setFen] = useState(new Chess().fen());
   const [moves, setMoves] = useState<string[]>([]);
   const [last, setLast] = useState<[string, string] | undefined>(undefined);
@@ -119,6 +124,7 @@ export function Play() {
       {!playing && (
         <div className="card">
           <h2>Strength</h2>
+          <p className="muted">Suggested: {suggested.label}. It goes up after a win and down after a loss.</p>
           <div className="choices">
             {BOT_LEVELS.map((l) => (
               <button key={l.id} className={`choice${level.id === l.id ? ' is-selected' : ''}`} onClick={() => setLevel(l)}>

@@ -4,6 +4,8 @@ import { Board } from '../components/Board';
 import { OPENING_LINES, EXIT_QUESTIONS, PLANS, FEATURE_PROMPT, type OpeningLine, type BookQuestion } from '../content/openingLab';
 import { ROUTINE_QUESTIONS } from '../content/routine';
 import { useProgress } from '../state/ProgressContext';
+import { LEVELS, MAX_LEVEL } from '../content';
+import { currentLevel } from '../domain/progression';
 import { newId } from '../domain/ids';
 import { getEngine, type Analysis } from '../engine/uci';
 
@@ -18,7 +20,9 @@ interface GameState {
 
 /** Play the book from the first move. Ask one development question on each White move. Stop at the first deviation. */
 export function Lab() {
-  const { saveLabRun } = useProgress();
+  const { saveLabRun, attempts } = useProgress();
+  const level = currentLevel(attempts, LEVELS, MAX_LEVEL);
+  const availableLines = OPENING_LINES.filter((l) => l.level <= level);
   const [stage, setStage] = useState<Stage>('pick');
   const [line, setLine] = useState<OpeningLine | null>(null);
   const [board, setBoard] = useState<GameState>({ fen: new Chess().fen(), ply: 0 });
@@ -189,7 +193,7 @@ export function Lab() {
         <div className="card">
           <h2>Pick a line you play</h2>
           <div className="choices">
-            {OPENING_LINES.map((l) => (
+            {availableLines.map((l) => (
               <button key={l.id} className="choice" onClick={() => startLine(l)}>{l.name}</button>
             ))}
           </div>

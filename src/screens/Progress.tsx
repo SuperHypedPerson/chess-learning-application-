@@ -4,6 +4,8 @@ import { motifStrength, STRENGTH_WINDOW } from '../domain/strength';
 import { addDays, ymd } from '../domain/dates';
 import { streakDays } from '../domain/session';
 import { useProgress } from '../state/ProgressContext';
+import { LEVELS, MAX_LEVEL } from '../content';
+import { currentLevel, levelStats, MIN_ATTEMPTS, UNLOCK_SHARE, WINDOW } from '../domain/progression';
 
 
 export function Progress() {
@@ -13,6 +15,8 @@ export function Progress() {
   const streak = streakDays(activeDays, today, (d) => addDays(d, -1));
 
   const motifsWithDrills = MOTIF_IDS.filter((m) => DRILLS.some((d) => d.motif === m));
+  const level = currentLevel(attempts, LEVELS, MAX_LEVEL);
+  const stats = levelStats(attempts, LEVELS, level);
 
   return (
     <section className="screen">
@@ -22,6 +26,19 @@ export function Progress() {
           {streak > 0 ? `${streak}-day streak` : 'No streak yet'}. Each tile shows the last {STRENGTH_WINDOW} attempts.
         </p>
       </header>
+
+      <div className="card">
+        <h2>Level {level} of {MAX_LEVEL}</h2>
+        {level < MAX_LEVEL ? (
+          <p className="muted">
+            To reach level {level + 1}: {Math.min(stats.attempts, MIN_ATTEMPTS)} of {MIN_ATTEMPTS} attempts, and{' '}
+            {stats.share === null ? 'no score yet' : `${Math.round(stats.share * 100)}%`} correct over the last {WINDOW}.
+            Needs {Math.round(UNLOCK_SHARE * 100)}%.
+          </p>
+        ) : (
+          <p className="muted">The top level with content so far. More positions are coming.</p>
+        )}
+      </div>
 
       <div className="tiles">
         {motifsWithDrills.map((m) => (

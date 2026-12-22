@@ -1,4 +1,4 @@
-export type MotifId = 'fork' | 'backRank' | 'smotheredMate' | 'pin' | 'hangingPiece';
+export type MotifId = 'fork' | 'backRank' | 'smotheredMate' | 'mateTwo' | 'pin' | 'hangingPiece';
 
 export interface Motif {
   id: MotifId;
@@ -22,6 +22,11 @@ export const MOTIFS: Record<MotifId, Motif> = {
     id: 'smotheredMate',
     name: 'Smothered mate',
     idea: 'The king has no free square, so a knight check cannot be escaped or captured.',
+  },
+  mateTwo: {
+    id: 'mateTwo',
+    name: 'Mate in two',
+    idea: 'Give a move the opponent cannot stop from being mated on the next move.',
   },
   pin: {
     id: 'pin',

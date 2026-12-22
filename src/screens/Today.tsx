@@ -1,4 +1,5 @@
-import { CONTENT_IDS, getItem } from '../content';
+import { CONTENT_IDS, LEVELS, MAX_LEVEL, getItem } from '../content';
+import { currentLevel, unlockedIds } from '../domain/progression';
 import { useProgress } from '../state/ProgressContext';
 import { dailyPlan, SESSION_SIZE, streakDays } from '../domain/session';
 import { addDays, daysBetween } from '../domain/dates';
@@ -6,7 +7,8 @@ import { dueItems } from '../domain/srs';
 
 export function Today({ today, onStart }: { today: string; onStart: (ids: string[]) => void }) {
   const { schedules, attempts } = useProgress();
-  const contentIds = CONTENT_IDS;
+  const level = currentLevel(attempts, LEVELS, MAX_LEVEL);
+  const contentIds = unlockedIds(CONTENT_IDS, LEVELS, level);
   const plan = dailyPlan(schedules, contentIds, today);
   const dueToday = dueItems(schedules, today);
   const upcoming = schedules
@@ -24,7 +26,7 @@ export function Today({ today, onStart }: { today: string; onStart: (ids: string
       <header className="screen-head">
         <h1>Today</h1>
         <p className="muted">
-          {streak > 0 ? `${streak}-day streak` : 'Start a streak today'}
+          {streak > 0 ? `${streak}-day streak` : 'Start a streak today'} · Level {level} of {MAX_LEVEL}
         </p>
       </header>
 

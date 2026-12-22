@@ -8,6 +8,7 @@ import type { MotifId } from '../domain/motifs';
  */
 export interface TacticDrill {
   id: string;
+  level: number; // 1 to 3 for now; see progression.ts
   kind: 'tactic';
   motif: MotifId;
   title: string;
@@ -18,6 +19,7 @@ export interface TacticDrill {
 
 export interface MateDrill {
   id: string;
+  level: number;
   kind: 'mate';
   motif: MotifId;
   title: string;
@@ -34,6 +36,7 @@ export const TIME_LIMIT_SEC = 90;
 export const DRILLS: Drill[] = [
   {
     id: 'fork-knight-01',
+    level: 2,
     kind: 'tactic',
     motif: 'fork',
     title: 'Knight check that forks',
@@ -44,6 +47,7 @@ export const DRILLS: Drill[] = [
   },
   {
     id: 'fork-knight-02',
+    level: 2,
     kind: 'tactic',
     motif: 'fork',
     title: 'Knight jumps into the king and rook',
@@ -54,6 +58,7 @@ export const DRILLS: Drill[] = [
   },
   {
     id: 'backrank-rook-01',
+    level: 1,
     kind: 'mate',
     motif: 'backRank',
     title: 'Rook to the back rank',
@@ -65,6 +70,7 @@ export const DRILLS: Drill[] = [
   },
   {
     id: 'backrank-queen-01',
+    level: 1,
     kind: 'mate',
     motif: 'backRank',
     title: 'Queen to the back rank',
@@ -76,6 +82,7 @@ export const DRILLS: Drill[] = [
   },
   {
     id: 'smothered-knight-01',
+    level: 2,
     kind: 'mate',
     motif: 'smotheredMate',
     title: 'Knight check on a smothered king',
@@ -84,5 +91,77 @@ export const DRILLS: Drill[] = [
     timeLimitSec: TIME_LIMIT_SEC,
     explanation:
       'Nf7 is mate. The king on h8 is hemmed in by its own rook on g8 and pawns on g7 and h7, so the knight check cannot be escaped.',
+  },
+  {
+    id: 'mate-two-01',
+    level: 3,
+    kind: 'mate',
+    motif: 'mateTwo',
+    title: 'Mate in two, find the forcing move',
+    fen: '8/8/1Q6/8/5K2/7k/8/8 w - - 0 1',
+    mateIn: 2,
+    timeLimitSec: TIME_LIMIT_SEC,
+    explanation:
+      'Qg1 starts a forced mate in two. Whatever the opponent plays, the next move gives mate. Try every check and every quiet move that cuts off the king.',
+  },
+  {
+    id: 'mate-two-02',
+    level: 3,
+    kind: 'mate',
+    motif: 'mateTwo',
+    title: 'Mate in two, find the forcing move',
+    fen: '6k1/8/8/4K3/8/8/8/7Q w - - 0 1',
+    mateIn: 2,
+    timeLimitSec: TIME_LIMIT_SEC,
+    explanation:
+      'Kf6 starts a forced mate in two. Whatever the opponent plays, the next move gives mate. Try every check and every quiet move that cuts off the king.',
+  },
+  {
+    id: 'mate-two-03',
+    level: 3,
+    kind: 'mate',
+    motif: 'mateTwo',
+    title: 'Mate in two, find the forcing move',
+    fen: 'k7/8/8/1K6/1Q6/8/8/8 w - - 0 1',
+    mateIn: 2,
+    timeLimitSec: TIME_LIMIT_SEC,
+    explanation:
+      'Kb6 starts a forced mate in two. Whatever the opponent plays, the next move gives mate. Try every check and every quiet move that cuts off the king.',
+  },
+  {
+    id: 'mate-two-04',
+    level: 3,
+    kind: 'mate',
+    motif: 'mateTwo',
+    title: 'Mate in two, find the forcing move',
+    fen: '7k/8/8/5K2/8/8/8/4Q3 w - - 0 1',
+    mateIn: 2,
+    timeLimitSec: TIME_LIMIT_SEC,
+    explanation:
+      'Kg6 starts a forced mate in two. Whatever the opponent plays, the next move gives mate. Try every check and every quiet move that cuts off the king.',
+  },
+  {
+    id: 'mate-two-05',
+    level: 3,
+    kind: 'mate',
+    motif: 'mateTwo',
+    title: 'Mate in two, find the forcing move',
+    fen: '2Q5/8/8/8/8/4K3/8/3k4 w - - 0 1',
+    mateIn: 2,
+    timeLimitSec: TIME_LIMIT_SEC,
+    explanation:
+      'Qc7 starts a forced mate in two. Whatever the opponent plays, the next move gives mate. Try every check and every quiet move that cuts off the king.',
+  },
+  {
+    id: 'mate-two-06',
+    level: 3,
+    kind: 'mate',
+    motif: 'mateTwo',
+    title: 'Mate in two, find the forcing move',
+    fen: '8/6Q1/8/7k/8/8/5K2/8 w - - 0 1',
+    mateIn: 2,
+    timeLimitSec: TIME_LIMIT_SEC,
+    explanation:
+      'Kf3 starts a forced mate in two. Whatever the opponent plays, the next move gives mate. Try every check and every quiet move that cuts off the king.',
   },
 ];
