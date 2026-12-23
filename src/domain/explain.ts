@@ -102,6 +102,11 @@ export function explainMove(fen: string, san: string): MoveExplanation {
       lines.push(`The ${describe(e.piece, e.square)} was already attacked by the ${describe(e.attackerPiece, e.attacker)} and still is.`);
     }
   }
+  // A missed free piece is a chance lost, not a danger created: say so when the move itself is safe.
+  const newRisk = leftHanging > 0 || lines.some((l) => l.includes('can be taken by') && l.startsWith('Your'));
+  if (missed > 0 && !newRisk) {
+    lines.push('Your move creates no new danger, but it misses the free piece.');
+  }
   // The moved piece is not loose, but an enemy piece can still take it: say who, and who defends it.
   if (!looseAfter.some((e) => e.square === move.to) && move.piece !== 'k') {
     const enemy = game.attackers(move.to, other(mover));

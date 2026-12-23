@@ -35,6 +35,7 @@ describe('explainMove', () => {
     const r = explainMove(LOOSE, 'Kd2');
     expect(r.missedFree).toBe(1);
     expect(r.lines).toContain('The pawn on d5 was not protected, and you could have won it.');
+    expect(r.lines).toContain('Your move creates no new danger, but it misses the free piece.');
   });
 
   it('returns nothing for an illegal move', () => {
